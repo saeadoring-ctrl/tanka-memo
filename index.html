@@ -1067,6 +1067,14 @@ function computeLayout(ctx){
   var poemBlockTop=centerY,poemBlockBottom=centerY,poemLeft=cursorX,poemRight=cursorX;
   built.forEach(function(b,bi){
     var size=base*b.scale,kSize=size*KOTOBAGAKI_RATIO;
+    /* 詞書は列ごとに縦中央へ寄せず、その首でいちばん高い列（歌か詞書）の
+       上端に全列の頭を揃えて、上から始める */
+    var entryH=0;
+    b.pCols.forEach(function(col){
+      entryH=Math.max(entryH,columnUnits(col,s.charSpacing,s.phraseSpacing)*size*s.stretchY);});
+    b.kCols.forEach(function(col){
+      entryH=Math.max(entryH,columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY);});
+    var kotoTop=centerY-entryH/2;
     /* 単首では詞書を足しても歌が中央に来るよう、歌列の中心を alignCx に合わせる */
     if(ctx.mode==="single"&&built.length===1){
       var poemW=0;b.pCols.forEach(function(){poemW+=(colWidthEm(b.scale)+0.34*s.phraseSpacing*b.scale)*base;});
@@ -1078,7 +1086,9 @@ function computeLayout(ctx){
         b.kCols.forEach(function(col){
           var cx=kx+colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
           var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY;
-          placeColumn(col,cx,centerY-hgt/2,kSize,"kotobagaki",b.entry.poemId);
+          placeColumn(col,cx,kotoTop,kSize,"kotobagaki",b.entry.poemId);
+          poemBlockTop=Math.min(poemBlockTop,kotoTop);
+          poemBlockBottom=Math.max(poemBlockBottom,kotoTop+hgt);
           kx-=kStep;
         });
         poemRight=Math.max(poemRight,cursorX+b.kCols.length*kStep);
@@ -1087,7 +1097,7 @@ function computeLayout(ctx){
       b.kCols.forEach(function(col){
         var cx=cursorX-colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
         var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY;
-        var top=centerY-hgt/2;
+        var top=kotoTop;
         placeColumn(col,cx,top,kSize,"kotobagaki",b.entry.poemId);
         poemBlockTop=Math.min(poemBlockTop,top);poemBlockBottom=Math.max(poemBlockBottom,top+hgt);
         cursorX-=(colWidthEm(b.scale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.scale)*base;
@@ -1382,7 +1392,7 @@ function renderImageDialog(){
     h+='<div class="ctl"><h3>画像に入れる歌・詞書</h3>'+
       '<textarea id="img-custom-text" class="field font-poem" rows="2" aria-label="画像に入れる歌">'+esc(img.customText)+"</textarea>"+
       '<textarea id="img-custom-kotobagaki" class="field font-poem" rows="2" style="margin-top:.4rem" placeholder="詞書（任意）" aria-label="画像に入れる詞書">'+esc(img.customKotobagaki)+"</textarea>"+
-      '<p class="font-note">ここでの変更は画像だけに効くで。元の歌は変わらへん。詞書は歌の右に、本文の0.68倍の大きさで添える。詞書を足しても歌は中央に来る。</p></div>';
+      '<p class="font-note">ここでの変更は画像だけに効くで。元の歌は変わらへん。詞書は歌の右に、本文の0.68倍の大きさで、歌の上端に揃えて上から添える。詞書を足しても歌は中央に来る。</p></div>';
   }else{
     h+=seriesPoemControlsHTML();
   }
