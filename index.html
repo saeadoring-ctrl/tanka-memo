@@ -103,6 +103,15 @@ var TEXT_SCALES=[{value:0.85,label:"小"},{value:1,label:"標準"},{value:1.18,l
 var TEXT_WEIGHTS=[{value:400,label:"細い"},{value:500,label:"標準"},{value:700,label:"太い"}];
 var IMAGE_SIZES=[{id:"square",label:"正方形",sub:"1080 × 1080",width:1080,height:1080},{id:"portrait",label:"縦長",sub:"1080 × 1350",width:1080,height:1350},{id:"story",label:"ストーリー",sub:"1080 × 1920",width:1080,height:1920}];
 var TEXT_COLOR_CHOICES=[{id:"auto",label:"自動",value:null},{id:"white",label:"白",value:"#ffffff"},{id:"black",label:"黒",value:"#000000"},{id:"shu",label:"朱",value:"#b73a2e"},{id:"gold",label:"金",value:"#c9a227"},{id:"aka",label:"赤橙",value:"#ff3d00"}];
+/* 背景色の既定バリエーション（配色プリセット）。選ぶと読みやすい文字色も一緒に切り替わる。
+   自由な背景色選択・文字色選択で、あとからいくらでも上書きできる。デフォルトは白背景・黒文字（雪）。 */
+var BG_PRESETS=[
+{label:"藍",value:"#2f3e5c",textColorId:"white",chipText:"#ffffff"},
+{label:"墨",value:"#111111",textColorId:"white",chipText:"#ffffff"},
+{label:"朱",value:"#e60012",textColorId:"white",chipText:"#ffffff"},
+{label:"雪",value:"#ffffff",textColorId:"black",chipText:"#1c1a17"},
+{label:"抹茶",value:"#5f7247",textColorId:"white",chipText:"#ffffff"},
+{label:"橙",value:"#f58a07",textColorId:"black",chipText:"#1c1a17"}];
 var IMAGE_FONTS=[
 ["shippori","しっぽり明朝","文学的で端正","Shippori Mincho",500],["noto-serif","Noto Serif JP","すっきりした明朝","Noto Serif JP",500],
 ["zen-old","Zen Old Mincho","太めで力強い明朝","Zen Old Mincho",700],["yu-mincho","游明朝","端末標準の明朝","YuMincho",500],
@@ -1421,10 +1430,17 @@ function renderImageDialog(){
     '<p class="font-note">'+(isSeries?"列と列の間と、首と首の切れ目の広さやで。首の切れ目は列の間より少し広めに空く。":"句の切れ目の空きの広さやで。")+"</p></div>";
   /* 色 */
   h+='<div class="ctl"><h3>投稿用デザイン</h3>'+
-    '<div class="row"><span class="small dim">背景色</span>'+
+    '<div class="row" role="group" aria-label="背景色"><span class="small dim">背景色</span>'+
+    BG_PRESETS.map(function(pr){
+      var on=state.settings.bgColor.toLowerCase()===pr.value;
+      return '<button type="button" class="btn" style="background:'+pr.value+';color:'+pr.chipText+
+        ';border-color:var(--border);padding:.35rem .9rem'+(on?';box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent2)':"")+
+        '" aria-pressed="'+on+'" aria-label="背景色を'+pr.label+'にする" data-img-act="bg-preset" data-v="'+pr.value+
+        '" data-text="'+pr.textColorId+'">'+pr.label+"</button>";}).join("")+
+    '<label class="row" style="gap:.35rem"><span class="small dim">自由に選ぶ</span>'+
     '<input type="color" id="bg-color" aria-label="背景色を自由に選ぶ" value="'+esc(state.settings.bgColor)+'">'+
-    '<span class="small" id="bg-color-label">'+esc(state.settings.bgColor)+'</span>'+
-    '<span class="font-note">デフォルトは白背景・黒文字。色は自由に選べる。</span></div>'+
+    '<span class="small" id="bg-color-label">'+esc(state.settings.bgColor)+"</span></label>"+
+    '<span class="font-note">デフォルトは白背景・黒文字（雪）。プリセットを選ぶと文字色も読みやすい方に切り替わるで。</span></div>'+
     '<div class="row" style="margin-top:.6rem"><span class="small dim">文字色</span>'+
     TEXT_COLOR_CHOICES.map(function(c){
       return '<button type="button" class="chip" aria-pressed="'+(state.settings.textColorId===c.id)+
@@ -1624,6 +1640,10 @@ function bindImageDialog(){
   if(bgc)bgc.addEventListener("input",function(){
     state.settings.bgColor=bgc.value;save();
     var lab=document.getElementById("bg-color-label");if(lab)lab.textContent=bgc.value;
+    ov.querySelectorAll('[data-img-act="bg-preset"]').forEach(function(b){
+      var on=b.getAttribute("data-v")===bgc.value.toLowerCase();
+      b.setAttribute("aria-pressed",on);
+      b.style.boxShadow=on?"0 0 0 2px var(--bg),0 0 0 4px var(--accent2)":"";});
     redrawImage();});
   var ct=document.getElementById("img-custom-text");
   if(ct)ct.addEventListener("input",function(){img.customText=ct.value;redrawImage();});
@@ -1666,6 +1686,9 @@ function imageAction(act,btn){
     case "align":s.align=v;rerender();break;
     case "size":s.sizeId=v;img.view={scale:1,tx:0,ty:0};rerender();break;
     case "title-layout":s.titleLayout=v;rerender();break;
+    case "bg-preset":state.settings.bgColor=v;
+      if(btn.getAttribute("data-text"))state.settings.textColorId=btn.getAttribute("data-text");
+      save();rerender();break;
     case "text-color":state.settings.textColorId=v;save();rerender();break;
     case "bg-fit":s.bgFit=v;rerender();break;
     case "bg-image-clear":img.bgImage=null;rerender();break;
