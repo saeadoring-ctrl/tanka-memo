@@ -88,7 +88,7 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "2026-12-16 、点の形版";
+var APP_VERSION = "Ver1.0";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -336,7 +336,7 @@ function render(){
   var st=state.settings;
   var h="";
   h+='<div class="row"><p class="font-poem small dim" style="letter-spacing:.2em;margin:0">'+
-    state.poems.length+"首 ・ 制作中"+draft+" ・ お気に入り"+fav+" ・ 版："+APP_VERSION+"</p>"+
+    state.poems.length+"首 ・ 制作中"+draft+" ・ お気に入り"+fav+" ・ "+APP_VERSION+"</p>"+
     '<div class="row" style="margin-left:auto" role="group" aria-label="文字の大きさ"><span class="tiny dim">文字</span>'+
     TEXT_SCALES.map(function(s){return '<button type="button" class="chip" style="padding:.2rem .55rem;font-size:'+
       (Math.round(12*s.value)+2)+'px" aria-label="文字の大きさを'+s.label+'にする" aria-pressed="'+(st.textScale===s.value)+
@@ -1464,7 +1464,7 @@ function renderImageDialog(){
   var title=isSeries?"連作を縦書き画像に":"縦書き画像";
   var h='<div class="dialog" role="dialog" aria-modal="true" aria-label="'+(isSeries?"連作の縦書き画像ツール":"縦書き画像ツール")+'">'+
     '<div class="dialog-inner"><div class="dialog-head"><b class="font-poem" style="letter-spacing:.15em">'+title+"</b>"+
-    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで（版：'+APP_VERSION+'）</span><span class="grow"></span>'+
+    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで（'+APP_VERSION+'）</span><span class="grow"></span>'+
     '<button type="button" class="iconbtn" aria-label="画像ツールを閉じる" id="img-close">✕</button></div>';
   /* プレビュー */
   var ratio=size.height/size.width;
