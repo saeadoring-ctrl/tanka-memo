@@ -1,0 +1,1835 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>短歌スーパーメモ帳 独立版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;700&family=Kaisei+Decol:wght@400;500;700&family=Klee+One:wght@400;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Zen+Antique&family=Hina+Mincho&family=Kaisei+Tokumin:wght@400;500;700;800&family=Kaisei+HarunoUmi:wght@400;500;700&family=Sawarabi+Mincho&family=Yuji+Mai&family=Yuji+Boku&family=Yomogi&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Kosugi+Maru&family=DotGothic16&family=Kaisei+Opti:wght@400;500;700&family=Shippori+Antique&family=Shippori+Mincho+B1:wght@400;500;600;700;800&family=Zen+Antique+Soft&family=BIZ+UDMincho:wght@400;700&family=Zen+Kurenaido&family=Shizuru&family=Zen+Kaku+Gothic+Antique:wght@400;500;700;900&family=Kiwi+Maru:wght@300;400;500&family=Sawarabi+Gothic&display=swap" rel="stylesheet" />
+<style>
+:root{color-scheme:light dark;--bg:#fdfcf9;--surface:#fff;--surface2:#f4f1ea;--text:#1c1a17;--dim:#7a7368;--border:#e8e4dc;--accent:#b73a2e;--accent2:#2f3e5c;--on-accent:#fff;--font-poem:"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",serif}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--surface:#211e1a;--surface2:#2a2722;--text:#f2ede4;--dim:#a79e90;--border:#3a362f;--accent:#e0654f;--accent2:#93a7cc;--on-accent:#101623}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,[role=button],select,summary,input:not([type=checkbox],[type=radio]){min-height:2.25rem}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}button:disabled{opacity:.45;cursor:default}
+input,textarea,select{font:inherit;color:var(--text)}textarea{resize:vertical}
+.font-poem{font-family:var(--font-poem)}ruby rt{font-size:.42em;letter-spacing:.03em;font-weight:400}
+.wrap{max-width:48rem;margin:0 auto;padding:1.25rem 1rem 4rem}
+.row{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}.grow{flex:1}.dim{color:var(--dim)}.small{font-size:.8rem}.tiny{font-size:.72rem}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:.35rem.9rem;font-size:.875rem;font-weight:500}
+.chip[aria-pressed=true],.chip.on{background:var(--accent2);color:var(--on-accent);border-color:transparent}
+.btn{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:.4rem 1rem;font-size:.875rem;font-weight:500;display:inline-flex;align-items:center;gap:.35rem}
+.btn.primary{background:var(--accent2);color:var(--on-accent);border-color:transparent}
+.btn.danger{color:var(--accent);border-color:var(--accent)}
+.iconbtn{border-radius:999px;padding:.5rem;min-width:2.25rem;color:var(--dim);font-size:1rem;line-height:1}
+.iconbtn.fav{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1.1rem 1.2rem}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem 1.1rem;margin-top:1.25rem}
+h2.sec{font-family:var(--font-poem);font-size:1rem;letter-spacing:.18em;margin:0 0.6rem;color:var(--dim);font-weight:600}
+.field{width:100%;background:var(--surface2);border:none;border-radius:.75rem;padding:.65rem 1rem;outline:none}
+.field:focus{box-shadow:0 0 0 2px var(--accent2)}
+.inline-field{border:1px solid var(--border);background:var(--surface);border-radius:.6rem;padding:.4rem.8rem;outline:none}
+.notice{margin-top:.6rem;background:var(--surface2);border-radius:.6rem;padding:.55rem.8rem;font-size:.875rem;color:var(--dim)}
+.poem-text{font-family:var(--font-poem);line-height:1.9;letter-spacing:.04em;white-space:pre-wrap;word-break:break-all}
+.kotobagaki{font-family:var(--font-poem);font-size:.85em;color:var(--dim);line-height:1.8;white-space:pre-wrap}
+.vertical-text{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em;line-height:2}
+.badge{font-size:.72rem;border-radius:999px;background:var(--surface2);padding:.15rem.6rem;color:var(--dim)}
+.badge.done{background:var(--accent2);color:var(--on-accent)}
+.candidate{border-top:1px dashed var(--border);padding:.7rem 0}
+.gacha-words{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem}
+.gacha-word{background:var(--surface2);border-radius:.75rem;padding:.6rem.9rem;text-align:center}
+.gacha-word b{font-family:var(--font-poem);font-size:1.15rem;display:block}
+@keyframes pop{0%{transform:translateY(10px) scale(.96);opacity:0}60%{transform:translateY(-2px) scale(1.02);opacity:1}100%{transform:none;opacity:1}}
+.pop{animation:pop.45s cubic-bezier(.2,.9,.3,1.2) both}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}}
+.dialog{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.dialog-inner{max-width:48rem;margin:0 auto;padding:1rem 1rem calc(3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.dialog-head{display:flex;align-items:center;gap:.5rem;position:sticky;top:0;background:var(--bg);z-index:5;padding:.4rem 0}
+.preview-sticky{position:sticky;top:3.2rem;z-index:4;background:var(--bg);padding-bottom:.4rem}
+.preview-box{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.75rem;background:#888;margin:0 auto;max-height:48vh}
+.preview-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:0 0}
+.preview-box.free{touch-action:none;cursor:grab}
+.ctl{margin-top:1.1rem}.ctl>h3{font-size:.85rem;letter-spacing:.12em;color:var(--dim);margin:0 0.5rem}
+.slider-row{display:flex;align-items:center;gap:.6rem;margin:.35rem 0}
+.slider-row label{width:7.5rem;font-size:.82rem;color:var(--dim);flex:none}
+.slider-row input[type=range]{flex:1;min-width:0;accent-color:var(--accent2);min-height:2.25rem}
+.slider-row output{width:3.6rem;text-align:right;font-size:.82rem;flex:none}
+select.inline-field{max-width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,3.2rem);gap:.4rem}
+.grid3 button{border:1px solid var(--border);background:var(--surface);border-radius:.6rem;font-size:.75rem;padding:.45rem.1rem;min-height:2.6rem}
+.grid3 button.on{background:var(--accent2);color:var(--on-accent)}
+.grid3.blank{visibility:hidden}
+.swatch{width:2.4rem;height:2.4rem;border-radius:999px;border:2px solid var(--border);padding:0}
+.swatch.on{border-color:var(--accent2);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent2)}
+input[type=color]{width:3.2rem;height:2.4rem;border:1px solid var(--border);border-radius:.6rem;background:var(--surface);padding:.15rem}
+.freebar{background:var(--surface);border:1px solid var(--accent2);border-radius:.9rem;padding:.7rem.9rem;margin-top:.5rem}
+.modal-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
+.modal{background:var(--surface);border-radius:1rem;padding:1.3rem;max-width:26rem;width:100%;max-height:85vh;overflow-y:auto}
+.saveview{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.92);overflow-y:auto;padding:1rem}
+.saveview img{max-width:100%;display:block;margin:0 auto;border-radius:.5rem}
+.checkline{display:flex;align-items:center;gap:.55rem;padding:.45rem 0;cursor:pointer}
+.checkline input{width:1.25rem;height:1.25rem;flex:none}
+.per-poem{border-top:1px dashed var(--border);padding:.6rem 0}
+.font-note{font-size:.75rem;color:var(--dim)}
+details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:var(--dim);padding:.4rem 0}
+.searchbox{display:flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:0.9rem;min-height:2.25rem}
+.searchbox input{border:none;background:none;outline:none;width:10rem;min-height:2rem}
+@media(max-width:560px){.slider-row label{width:6rem}.searchbox{margin-left:0;width:100%}.searchbox input{flex:1;width:auto}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<div id="overlay"></div>
+<script>
+"use strict";
+/* ============ 短歌スーパーメモ帳 独立版 ============
+サーバーに一切依存せず、データはこの端末のブラウザ内
+（localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
+var STORAGE_KEY = "tanka-standalone-v1";
+var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
+var KOTOBAGAKI_RATIO = 0.68;
+
+var WORD_SLOTS = [
+{label:"場所",words:["駅のホーム","図書館の片隅","深夜のコンビニ","屋上","踏切","古い喫茶店","病院の待合室","河川敷","無人駅","路地裏","観覧車","終電の車内","団地の階段","港","トンネル"]},
+{label:"自然・季節",words:["初雪","夕立","木漏れ日","霜柱","春一番","霧","流星","潮騒","落ち葉","雷鳴","薄氷","南風","満月","朝露","雪解け水"]},
+{label:"物",words:["缶コーヒー","傘","切符","手紙","鍵","眼鏡","マフラー","レシート","消しゴム","自転車","目覚まし時計","写真立て","ガラス瓶","イヤホン","栞"]},
+{label:"感覚・感情",words:["眠気","予感","後悔","ときめき","郷愁","安堵","焦り","沈黙","高揚","倦怠","恥じらい","渇き","ざわめき","静けさ","胸騒ぎ"]},
+{label:"動き",words:["振り返る","駆け出す","立ち尽くす","息を潜める","手を振る","目を伏せる","駆け寄る","見送る","抱きしめる","つまずく","伸びをする","耳を澄ます","瞬きする","頷く","背を向ける"]}
+];
+var TEXT_SCALES=[{value:0.85,label:"小"},{value:1,label:"標準"},{value:1.18,label:"大"},{value:1.36,label:"特大"}];
+var TEXT_WEIGHTS=[{value:400,label:"細い"},{value:500,label:"標準"},{value:700,label:"太い"}];
+var IMAGE_SIZES=[{id:"square",label:"正方形",sub:"1080 × 1080",width:1080,height:1080},{id:"portrait",label:"縦長",sub:"1080 × 1350",width:1080,height:1350},{id:"story",label:"ストーリー",sub:"1080 × 1920",width:1080,height:1920}];
+var TEXT_COLOR_CHOICES=[{id:"auto",label:"自動",value:null},{id:"white",label:"白",value:"#ffffff"},{id:"black",label:"黒",value:"#000000"},{id:"shu",label:"朱",value:"#b73a2e"},{id:"gold",label:"金",value:"#c9a227"},{id:"aka",label:"赤橙",value:"#ff3d00"}];
+var IMAGE_FONTS=[
+["shippori","しっぽり明朝","文学的で端正","Shippori Mincho",500],["noto-serif","Noto Serif JP","すっきりした明朝","Noto Serif JP",500],
+["zen-old","Zen Old Mincho","太めで力強い明朝","Zen Old Mincho",700],["yu-mincho","游明朝","端末標準の明朝","YuMincho",500],
+["kaisei","解星デコール","少し装飾的で華やか","Kaisei Decol",500],["klee","クレー","教科書体風で柔らかい","Klee One",600],
+["yuji","Yuji Syuku","筆文字風","Yuji Syuku",400],["gothic","ゴシック","現代的で読みやすい","Zen Kaku Gothic New",500],
+["maru","丸ゴシック","丸みがあって優しい","M PLUS Rounded 1c",500],["zen-antique","Zen Antique","重厚で骨太な明朝","Zen Antique",400],
+["hina","ひな明朝","細くて儚い明朝","Hina Mincho",400],["kaisei-tokumin","解星特ミン","くっきり力強い明朝","Kaisei Tokumin",500],
+["kaisei-harunoumi","解星 春の海","やわらかく流れる明朝","Kaisei HarunoUmi",500],["sawarabi","さわらび明朝","素朴で静かな明朝","Sawarabi Mincho",400],
+["yuji-mai","Yuji Mai","舞うような筆文字","Yuji Mai",400],["yuji-boku","Yuji Boku","素朴な筆文字","Yuji Boku",400],
+["yomogi","よもぎ","手書き風でゆるい","Yomogi",400],["zen-maru","Zen丸ゴシック","太めの丸ゴシック","Zen Maru Gothic",500],
+["kosugi-maru","小杉丸ゴシック","軽やかな丸ゴシック","Kosugi Maru",400],["dotgothic","ドットゴシック","ドット絵風で遊び心","DotGothic16",400],
+["kaisei-opti","解星オプティ","上品で凛とした明朝","Kaisei Opti",500],["shippori-antique","しっぽりアンティーク","活版印刷風で味わい深い","Shippori Antique",400],
+["shippori-b1","しっぽり明朝B1","しっぽり明朝の別バージョン","Shippori Mincho B1",500],["zen-antique-soft","Zen Antique Soft","丸みのある骨太明朝","Zen Antique Soft",400],
+["biz-udmincho","BIZ UD明朝","読みやすさ重視の明朝","BIZ UDMincho",400],["zen-kurenaido","Zen紅道","手書き風で素朴","Zen Kurenaido",400],
+["shizuru","しずる","ゆるい手書き風","Shizuru",400],["zen-kaku-antique","アンティークゴシック","活字風で文学的なゴシック","Zen Kaku Gothic Antique",500],
+["kiwi-maru","キウイ丸","明朝寄りの丸ゴシック","Kiwi Maru",500],["sawarabi-gothic","さわらびゴシック","柔らかいゴシック","Sawarabi Gothic",400]
+].map(function(a){return{id:a[0],label:a[1],note:a[2],loadName:a[3],weight:a[4],
+family:'"'+a[3]+'","Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",serif'};});
+var TITLE_POSITIONS=[
+{key:"horizontal-top-left",label:"左上"},{key:"horizontal-top-center",label:"上真ん中"},{key:"horizontal-top-right",label:"右上"},
+null,{key:"horizontal-center",label:"真ん中"},null,
+{key:"horizontal-bottom-left",label:"左下"},{key:"horizontal-bottom-center",label:"下真ん中"},{key:"horizontal-bottom-right",label:"右下"}];
+var RUBY_HINT="ルビは 俯瞰《ふかん》 の形で書けるで。読みを付けたい文字を選んで「ルビをつける」を押すと ｜文字《》 になるから、続けて読みを打ってな。";
+
+/* ---------- ルビ ---------- */
+var RUBY_BREAK=/[\s　\n、。！？・：；「」『』（）()［］…‥]/;
+function parseRubySegments(text){
+var chars=Array.from(text||""),segments=[],buf=[],i=0;
+function flush(){if(buf.length){segments.push({base:buf.join("")});buf=[];}}
+while(i<chars.length){
+var ch=chars[i];
+if(ch==="｜"||ch==="|"){
+var open=chars.indexOf("《",i+1),close=open>=0?chars.indexOf("》",open+1):-1;
+if(open>i+1&&close>open){flush();segments.push({base:chars.slice(i+1,open).join(""),ruby:chars.slice(open+1,close).join("")});i=close+1;continue;}
+buf.push(ch);i++;continue;
+}
+if(ch==="《"){
+var c2=chars.indexOf("》",i+1);
+if(c2>i+1){
+var ruby=chars.slice(i+1,c2).join(""),j=buf.length;
+while(j>0){var c=buf[j-1];if(/[\u3040-\u309F]/.test(c)||RUBY_BREAK.test(c))break;j--;}
+var start=j;if(start===buf.length&&buf.length)start=buf.length-1;
+if(start<buf.length){var before=buf.slice(0,start).join(""),base=buf.slice(start).join("");buf=[];
+if(before)segments.push({base:before});segments.push({base:base,ruby:ruby});i=c2+1;continue;}
+}
+buf.push(ch);i++;continue;
+}
+buf.push(ch);i++;
+}
+flush();return segments;
+}
+function stripRuby(t){return parseRubySegments(t).map(function(s){return s.base;}).join("");}
+function rubyReadings(t){return parseRubySegments(t).map(function(s){return s.ruby||"";}).filter(Boolean).join(" ");}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function rubyHTML(text,vertical){
+return parseRubySegments(text).map(function(s){
+var base=esc(s.base),ruby=s.ruby?esc(s.ruby):"";
+if(vertical){base=base.replace(/([！？：；])/g,'<span style="font-feature-settings:\'vert\' 0">$1</span>');
+ruby=ruby.replace(/([！？：；])/g,'<span style="font-feature-settings:\'vert\' 0">$1</span>');}
+return s.ruby?"<ruby>"+base+"<rt>"+ruby+"</rt></ruby>":"<span>"+base+"</span>";
+}).join("");
+}
+function wrapRuby(el){
+if(!el)return false;
+var v=el.value,start=el.selectionStart==null?v.length:el.selectionStart,end=el.selectionEnd==null?v.length:el.selectionEnd;
+var sel=v.slice(start,end);if(!sel.trim())return false;
+el.value=v.slice(0,start)+"｜"+sel+"《》"+v.slice(end);
+var cur=start+1+sel.length+1;el.focus();try{el.setSelectionRange(cur,cur);}catch(e){}
+el.dispatchEvent(new Event("input",{bubbles:true}));return true;
+}
+
+/* ---------- 状態 ---------- */
+function uid(){return Date.now()*1000+Math.floor(Math.random()*1000);}
+function nowISO(){return new Date().toISOString();}
+function defaultImageSettings(){return{sizeId:"portrait",layout:"single",align:"center",
+fontId:"shippori",fontWeight:null,fallbackFontId:"shippori",
+titleFontId:"same-as-body",titleFontWeight:null,titleFallbackFontId:"shippori",
+fontScale:1,stretchX:1,stretchY:1,charSpacing:1,phraseSpacing:1,
+showTitle:true,showKotobagaki:true,showAuthor:true,
+frameEnabled:false,frameX:50,frameY:50,frameWidthPct:24,
+bgFit:"cover",bgOpacity:1,bgPosX:50,bgPosY:50,
+titleLayout:"vertical",titleScale:1,titleOffsetX:0,titleOffsetY:0,poemOffsetY:0,
+poemScales:{},poemLayouts:{},orderIds:[],excludedIds:[],freeChars:{}};}
+function defaultState(){return{version:1,poems:[],series:[],
+settings:{textScale:1,textWeight:500,verticalAll:false,authorName:"",bgColor:"#ffffff",textColorId:"black",
+single:defaultImageSettings(),singleFree:{},seriesImg:{}}};}
+var state=defaultState();
+function loadState(){
+try{var raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+var parsed=JSON.parse(raw);if(!parsed||!Array.isArray(parsed.poems))return;
+state=normalizeState(parsed);
+}catch(e){}
+}
+function normalizeState(p){
+var d=defaultState(),s=p.settings||{};
+var out={version:1,poems:Array.isArray(p.poems)?p.poems:[],series:Array.isArray(p.series)?p.series:[],
+settings:{textScale:s.textScale||1,textWeight:s.textWeight||500,verticalAll:!!s.verticalAll,
+authorName:typeof s.authorName==="string"?s.authorName:"",
+bgColor:/^#[0-9a-fA-F]{6}$/.test(s.bgColor||"")?s.bgColor:"#ffffff",
+textColorId:s.textColorId||"black",
+single:Object.assign(defaultImageSettings(),s.single||{}),
+singleFree:s.singleFree||{},seriesImg:s.seriesImg||{}}};
+out.poems.forEach(function(poem){
+poem.kotobagaki=poem.kotobagaki||"";poem.memo=poem.memo||"";poem.sceneMemo=poem.sceneMemo||"";
+poem.seriesId=poem.seriesId==null?null:poem.seriesId;
+poem.seriesOrder=typeof poem.seriesOrder==="number"?poem.seriesOrder:0;
+poem.isFavorite=!!poem.isFavorite;poem.status=poem.status==="done"?"done":"draft";
+poem.candidates=Array.isArray(poem.candidates)?poem.candidates:[];
+poem.createdAt=poem.createdAt||nowISO();poem.updatedAt=poem.updatedAt||poem.createdAt;
+});
+out.series.forEach(function(sr){sr.note=sr.note||"";sr.createdAt=sr.createdAt||nowISO();});
+Object.keys(out.settings.seriesImg).forEach(function(k){
+out.settings.seriesImg[k]=Object.assign(defaultImageSettings(),out.settings.seriesImg[k]);});
+return out;
+}
+var saveTimer=null;
+function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,120);}
+function saveNow(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+catch(e){notice("端末内に保存できへんかった。容量がいっぱいかもしれへん。JSON書き出しで控えを取ってな。");}}
+function poemById(id){return state.poems.find(function(p){return p.id===id;});}
+function seriesById(id){return state.series.find(function(s){return s.id===id;});}
+function seriesPoems(sid){return state.poems.filter(function(p){return p.seriesId===sid;})
+.sort(function(a,b){return (a.seriesOrder-b.seriesOrder)||(a.createdAt<b.createdAt?-1:1)||(a.id-b.id);});}
+function touch(p){p.updatedAt=nowISO();}
+
+/* ---------- 端末内フォント（IndexedDB） ---------- */
+var localFonts=[]; /* {id,label,fileName,size} */
+function openFontDb(){return new Promise(function(res,rej){
+var req=indexedDB.open(FONT_DB,1);
+req.onupgradeneeded=function(){req.result.createObjectStore(FONT_STORE,{keyPath:"id"});};
+req.onsuccess=function(){res(req.result);};req.onerror=function(){rej(req.error);};});}
+function fontDbOp(mode,fn){return openFontDb().then(function(db){return new Promise(function(res,rej){
+var tx=db.transaction(FONT_STORE,mode),store=tx.objectStore(FONT_STORE),req=fn(store);
+req.onsuccess=function(){res(req.result);};req.onerror=function(){rej(req.error);};});});}
+function localFontFamily(id){return "LocalFont-"+id;}
+function registerFontFace(rec){
+try{var ff=new FontFace(localFontFamily(rec.id),rec.buffer);
+return ff.load().then(function(loaded){document.fonts.add(loaded);return true;}).catch(function(){return false;});
+}catch(e){return Promise.resolve(false);}
+}
+function refreshLocalFonts(){
+return fontDbOp("readonly",function(s){return s.getAll();}).then(function(recs){
+localFonts=(recs||[]).map(function(r){return{id:r.id,label:r.label,fileName:r.fileName,size:r.size};});
+return Promise.all((recs||[]).map(registerFontFace));
+}).catch(function(){localFonts=[];});
+}
+function formatBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB";}
+function looksLikeFont(buf){var b=new Uint8Array(buf.slice(0,4));
+var tag=String.fromCharCode(b[0],b[1],b[2],b[3]);
+return ["\x00\x01\x00\x00","OTTO","true","typ1","wOFF","wOF2","ttcf"].indexOf(tag)>=0;}
+function addLocalFontFile(file){
+if(file.size>40*1024*1024){notice("フォントファイルが大きすぎる（40MBまで）で。");return Promise.resolve(null);}
+return file.arrayBuffer().then(function(buf){
+if(!looksLikeFont(buf)){notice("フォントファイルとして読み取れへんかった。ttf / otf / woff / woff2 を選んでな。");return null;}
+var label=file.name.replace(/\.[^.]+$/,"");
+var rec={id:String(uid()),label:label,fileName:file.name,size:file.size,buffer:buf};
+return fontDbOp("readwrite",function(s){return s.put(rec);}).then(function(){
+return registerFontFace(rec).then(function(){return refreshLocalFonts().then(function(){return rec;});});});
+}).catch(function(){notice("フォントの読み込みに失敗したで。");return null;});
+}
+function deleteLocalFont(id){
+return fontDbOp("readwrite",function(s){return s.delete(id);}).then(refreshLocalFonts);
+}
+function fontById(id){
+if(id&&id.indexOf("local:")===0){var lid=id.slice(6);
+var lf=localFonts.find(function(f){return f.id===lid;});
+return{id:id,label:lf?lf.label:"端末内フォント",note:"端末内フォント",loadName:localFontFamily(lid),
+family:'"'+localFontFamily(lid)+'"',weight:400,isLocal:true};}
+return IMAGE_FONTS.find(function(f){return f.id===id;})||IMAGE_FONTS[0];
+}
+function resolveFont(fontId,weightOverride,fallbackId){
+var f=fontById(fontId),family=f.family,loadName=f.loadName;
+if(f.isLocal){var fb=fontById(fallbackId||"shippori");
+family=f.family+","+fb.family;}
+return{font:f,family:family,loadName:loadName,weight:weightOverride||f.weight};
+}
+
+/* ---------- UI 共通 ---------- */
+var ui={tab:"all",seriesFilter:null,query:"",notice:"",gachaCount:3,gachaResult:null,
+  showKotobagakiNew:false,editingPoemId:null,confirmDeletePoemId:null,
+  editingSeriesId:null,confirmDeleteSeriesId:null,manageSeriesId:null,
+  pickerQuery:"",pickerOnlyUnassigned:false,pickerSelected:{},
+  candidateOpen:{},confirmDeleteCandidate:null};
+function notice(msg){ui.notice=msg;var el=document.getElementById("notice");
+  if(el){el.textContent=msg;el.style.display=msg?"block":"none";}
+  if(msg&&document.querySelector(".dialog")){
+    var t=document.getElementById("toast");
+    if(!t){t=document.createElement("div");t.id="toast";t.setAttribute("role","status");
+      t.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(1rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:90;background:var(--accent2);color:var(--on-accent);border-radius:.7rem;padding:.6rem 1rem;font-size:.85rem;max-width:92vw;text-align:center";
+      document.body.appendChild(t);}
+    t.textContent=msg;t.style.display="block";
+    clearTimeout(t._timer);t._timer=setTimeout(function(){t.style.display="none";},3600);
+  }}
+function fmtDate(iso){var d=new Date(iso);if(isNaN(d))return "";
+  return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
+function filteredPoems(){
+  return state.poems.slice().sort(function(a,b){return b.updatedAt<a.updatedAt?-1:b.updatedAt>a.updatedAt?1:b.id-a.id;})
+  .filter(function(p){
+    if(ui.tab==="draft"&&p.status!=="draft")return false;
+    if(ui.tab==="done"&&p.status!=="done")return false;
+    if(ui.tab==="favorite"&&!p.isFavorite)return false;
+    if(ui.seriesFilter!=null&&p.seriesId!==ui.seriesFilter)return false;
+    var q=ui.query.trim();
+    if(q){var hit=p.text.includes(q)||rubyReadings(p.text).includes(q)||p.kotobagaki.includes(q)||
+      rubyReadings(p.kotobagaki).includes(q)||p.memo.includes(q)||(p.sceneMemo||"").includes(q)||
+      p.candidates.some(function(c){return c.text.includes(q)||rubyReadings(c.text).includes(q);});
+      if(!hit)return false;}
+    return true;});
+}
+function seriesOptions(selected,includeNone){
+  var h=includeNone?'<option value="">なし（連作に入れない）</option>':"";
+  return h+state.series.map(function(s){
+    return '<option value="'+s.id+'"'+(selected===s.id?" selected":"")+">"+esc(stripRuby(s.title))+"</option>";}).join("");
+}
+
+function render(){
+  var app=document.getElementById("app");
+  var fav=state.poems.filter(function(p){return p.isFavorite;}).length;
+  var draft=state.poems.filter(function(p){return p.status==="draft";}).length;
+  var st=state.settings;
+  var h="";
+  h+='<div class="row"><p class="font-poem small dim" style="letter-spacing:.2em;margin:0">'+
+    state.poems.length+"首 ・ 制作中"+draft+" ・ お気に入り"+fav+"</p>"+
+    '<div class="row" style="margin-left:auto" role="group" aria-label="文字の大きさ"><span class="tiny dim">文字</span>'+
+    TEXT_SCALES.map(function(s){return '<button type="button" class="chip" style="padding:.2rem .55rem;font-size:'+
+      (Math.round(12*s.value)+2)+'px" aria-label="文字の大きさを'+s.label+'にする" aria-pressed="'+(st.textScale===s.value)+
+      '" data-act="text-scale" data-v="'+s.value+'">あ</button>';}).join("")+"</div>"+
+    '<div class="row" role="group" aria-label="文字の太さ"><span class="tiny dim">太さ</span>'+
+    TEXT_WEIGHTS.map(function(s){return '<button type="button" class="chip" style="padding:.2rem .55rem;font-weight:'+s.value+
+      '" aria-label="文字の太さを'+s.label+'にする" aria-pressed="'+(st.textWeight===s.value)+
+      '" data-act="text-weight" data-v="'+s.value+'">あ</button>';}).join("")+"</div>"+
+    '<button type="button" class="chip" data-act="toggle-vertical-all" aria-label="'+
+      (st.verticalAll?"横書き表示に切り替える":"縦書き表示に切り替える")+'"><span class="font-poem">'+
+      (st.verticalAll?"横書き":"縦書き")+'</span> <span class="tiny dim">'+(st.verticalAll?"Aa→":"あ↓")+"</span></button></div>";
+  h+='<p id="notice" role="status" class="notice" style="display:'+(ui.notice?"block":"none")+'">'+esc(ui.notice)+"</p>";
+
+  /* バックアップ・移行 */
+  h+='<section class="panel" aria-label="バックアップと移行" style="margin-top:1rem">'+
+    '<h2 class="sec">控えと移行（独立版）</h2>'+
+    '<p class="small dim" style="margin:.2rem 0 .7rem;line-height:1.7">歌も連作も設定も、この端末のブラウザの中にだけ保存されとる。'+
+    '機種変更やブラウザのデータ消去に備えて、ときどきJSONで書き出して控えを取ってな。端末内フォントもJSONに含まれるで。</p>'+
+    '<div class="row"><button type="button" class="btn primary" data-act="json-export">JSONで全データを書き出す</button>'+
+    '<button type="button" class="btn" data-act="json-import-open">JSONを読み込む</button>'+
+    '<button type="button" class="btn" data-act="save-self-html">このアプリ自体をHTMLファイルで保存</button>'+
+    '<input type="file" id="json-file" accept=".json,application/json" hidden aria-label="読み込むJSONファイルを選ぶ"></div></section>';
+
+  /* ガチャ */
+  h+='<section class="panel" aria-label="単語ガチャ"><div class="row"><h2 class="sec" style="margin:0">単語ガチャ</h2>'+
+    '<div class="row" style="margin-left:auto">'+[3,5].map(function(n){
+      return '<button type="button" class="chip" aria-pressed="'+(ui.gachaCount===n)+'" aria-label="'+n+'語で引く" data-act="gacha-count" data-v="'+n+'">'+n+"語</button>";}).join("")+
+    '<button type="button" class="btn primary" data-act="gacha-draw">引く</button></div></div>';
+  if(ui.gachaResult){
+    h+='<div class="gacha-words">'+ui.gachaResult.map(function(r,i){
+      return '<div class="gacha-word pop" style="animation-delay:'+(i*70)+'ms"><span class="tiny dim">'+esc(r.label)+
+        "</span><b>"+esc(r.word)+"</b></div>";}).join("")+"</div>"+
+      '<div class="row" style="margin-top:.7rem"><button type="button" class="btn" data-act="gacha-use">この言葉で詠む（メモに入れる）</button>'+
+      '<button type="button" class="btn" data-act="gacha-draw">引き直す</button></div>';
+  }else h+='<p class="small dim" style="margin:.5rem 0 0">言葉を引いて、組み合わせから一首の種にしてみて。</p>';
+  h+="</section>";
+
+  /* 新しい歌 */
+  h+='<section class="panel" aria-label="新しい歌" id="new-poem-form"><h2 class="sec">新しい歌</h2>';
+  if(ui.showKotobagakiNew){
+    h+='<label class="small dim">詞書</label>'+
+      '<p class="tiny dim" style="margin:.2rem 0">歌の前に置く散文の前書きやで。できた事情や場面を短く書くと、歌の読みが深まる。</p>'+
+      '<textarea id="new-kotobagaki" class="field font-poem" rows="2" placeholder="例：雨上がりの駅前で、見知らぬ人の傘を見て"></textarea>'+
+      '<div class="row" style="margin:.4rem 0"><button type="button" class="btn" data-act="ruby-new-kotobagaki">詞書の選んだ文字にルビをつける</button>'+
+      '<button type="button" class="btn" data-act="kotobagaki-new-hide">詞書をやめる</button></div>';
+  }else{
+    h+='<button type="button" class="btn" data-act="kotobagaki-new-show">＋ 詞書を添える</button>';
+  }
+  h+='<textarea id="new-poem-text" class="field font-poem" rows="2" style="margin-top:.6rem;font-size:1.25rem" placeholder="ここに一首"></textarea>'+
+    '<p class="tiny dim" style="margin:.4rem 0">'+esc(RUBY_HINT)+"</p>"+
+    '<div class="row"><button type="button" class="btn" data-act="ruby-new-text">選んだ文字にルビをつける</button>'+
+    '<select id="new-series" class="inline-field" aria-label="所属する連作">'+seriesOptions(null,true)+"</select>"+
+    '<input id="new-memo" class="inline-field grow" style="min-width:10rem" aria-label="新しい歌のメモ" placeholder="メモ（情景・きっかけなど）">'+
+    '<button type="button" class="btn primary" data-act="create-poem">歌を足す</button></div></section>';
+
+  /* 連作 */
+  h+='<section class="panel" aria-label="連作"><h2 class="sec">連作</h2>';
+  if(!state.series.length)h+='<p class="small dim">まだ連作はない。下から作れるで。</p>';
+  state.series.forEach(function(s){
+    var count=seriesPoems(s.id).length,active=ui.seriesFilter===s.id;
+    h+='<div class="row" style="padding:.35rem 0;border-top:1px dashed var(--border)">'+
+      '<button type="button" class="chip'+(active?" on":"")+'" aria-pressed="'+active+'" aria-label="連作「'+esc(stripRuby(s.title))+
+      '」で絞り込む" data-act="series-filter" data-id="'+s.id+'"><span class="font-poem">'+rubyHTML(s.title)+
+      '</span><span class="tiny"> '+count+"首</span></button>"+
+      (s.note?'<span class="small dim">'+esc(s.note)+"</span>":"")+
+      '<span class="grow"></span>'+
+      '<button type="button" class="btn" aria-label="連作「'+esc(stripRuby(s.title))+'」に既存の歌を追加" data-act="series-manage" data-id="'+s.id+'">歌を入れる・並べる</button>'+
+      '<button type="button" class="btn" aria-label="連作「'+esc(stripRuby(s.title))+'」を縦書き画像にする" data-act="series-image" data-id="'+s.id+'">縦書き画像</button>'+
+      '<button type="button" class="iconbtn" aria-label="連作「'+esc(stripRuby(s.title))+'」を編集" data-act="series-edit" data-id="'+s.id+'">✎</button>'+
+      '<button type="button" class="iconbtn" aria-label="連作「'+esc(stripRuby(s.title))+'」を削除" data-act="series-delete" data-id="'+s.id+'">🗑</button></div>';
+    if(ui.editingSeriesId===s.id){
+      h+='<div class="row" style="padding:.5rem 0"><input id="edit-series-title" class="inline-field font-poem grow" aria-label="連作のタイトルを編集" value="'+esc(s.title)+'">'+
+        '<input id="edit-series-note" class="inline-field grow" aria-label="連作のメモを編集" placeholder="メモ" value="'+esc(s.note)+'">'+
+        '<button type="button" class="btn primary" data-act="series-edit-save" data-id="'+s.id+'">保存</button>'+
+        '<button type="button" class="btn" data-act="series-edit-cancel">やめる</button></div>';
+    }
+    if(ui.confirmDeleteSeriesId===s.id){
+      h+='<div class="notice">この連作を消す？ 入っている歌は消えず、連作なしになるで。 '+
+        '<button type="button" class="btn danger" data-act="series-delete-confirm" data-id="'+s.id+'">消す</button> '+
+        '<button type="button" class="btn" data-act="series-delete-cancel">やめる</button></div>';
+    }
+    if(ui.manageSeriesId===s.id)h+=seriesManageHTML(s);
+  });
+  if(ui.seriesFilter!=null)h+='<div style="margin-top:.5rem"><button type="button" class="btn" data-act="series-filter-clear">連作の絞り込みを外す</button></div>';
+  h+='<div class="row" style="margin-top:.8rem"><input id="new-series-title" class="inline-field font-poem grow" style="min-width:10rem;border-radius:999px" aria-label="新しい連作のタイトル" placeholder="新しい連作のタイトル">'+
+    '<input id="new-series-note" class="inline-field grow" style="min-width:8rem;border-radius:999px" aria-label="新しい連作のメモ" placeholder="メモ（任意）">'+
+    '<button type="button" class="btn primary" data-act="series-create">連作を作る</button></div></section>';
+
+  /* フィルタ */
+  var tabs=[["all","すべて"],["draft","制作中"],["done","完成"],["favorite","お気に入り"]];
+  h+='<div class="row" style="margin-top:1.6rem">'+tabs.map(function(t){
+      return '<button type="button" class="chip" aria-pressed="'+(ui.tab===t[0])+'" aria-label="表示を「'+t[1]+
+        '」に切り替える" data-act="tab" data-v="'+t[0]+'">'+t[1]+"</button>";}).join("")+
+    '<button type="button" class="btn" aria-label="短歌リストをエクスポートする" data-act="list-export-open">⬇ エクスポート</button>'+
+    '<label class="searchbox" style="margin-left:auto"><span aria-hidden="true">🔍</span>'+
+    '<input id="search" aria-label="歌を検索" placeholder="歌・詞書・メモ・候補から検索" value="'+esc(ui.query)+'"></label></div>';
+
+  /* 一覧 */
+  var list=filteredPoems();
+  h+='<section aria-label="短歌一覧" style="margin-top:1rem;display:flex;flex-direction:column;gap:1.1rem">';
+  if(!list.length){
+    h+='<div class="card" style="border-style:dashed;text-align:center;padding:3rem 1.2rem">'+
+      '<p class="font-poem" style="font-size:1.15rem;margin:0">まだ歌がない</p>'+
+      '<p class="small dim">'+(state.poems.length===0?
+        "上の欄に一首書いてみて。推敲候補はあとからいくらでも足せるで。":
+        "この条件に合う歌はないみたい。フィルタを変えてみて。")+"</p></div>";
+  }
+  list.forEach(function(p){h+=poemCardHTML(p);});
+  h+="</section>";
+  app.innerHTML=h;
+  bindMain();
+}
+
+function seriesManageHTML(s){
+  var inSeries=seriesPoems(s.id);
+  var h='<div class="card" style="margin:.6rem 0;border-color:var(--accent2)" aria-label="連作「'+esc(stripRuby(s.title))+'」に歌を追加するパネル">'+
+    '<div class="row"><b class="font-poem">'+rubyHTML(s.title)+'</b><span class="small dim">現在 '+inSeries.length+"首</span>"+
+    '<span class="grow"></span><button type="button" class="btn" data-act="series-image" data-id="'+s.id+'">縦書き画像</button>'+
+    '<button type="button" class="iconbtn" aria-label="歌の追加パネルを閉じる" data-act="series-manage-close">✕</button></div>';
+  h+='<p class="tiny dim" style="letter-spacing:.15em;margin:.8rem 0 .3rem">この連作に入っている歌（順番と場面メモ）</p>';
+  if(!inSeries.length)h+='<p class="small dim">まだ歌が入ってない</p>';
+  inSeries.forEach(function(p,i){
+    h+='<div class="per-poem"><div class="row"><span class="badge">'+(i+1)+"首目</span>"+
+      '<span class="font-poem grow">'+rubyHTML(p.text)+"</span>"+
+      '<button type="button" class="iconbtn" aria-label="前へ移す" data-act="series-move" data-id="'+p.id+'" data-dir="-1"'+(i===0?" disabled":"")+'>↑</button>'+
+      '<button type="button" class="iconbtn" aria-label="後へ移す" data-act="series-move" data-id="'+p.id+'" data-dir="1"'+(i===inSeries.length-1?" disabled":"")+'>↓</button>'+
+      '<button type="button" class="btn" aria-label="「'+esc(stripRuby(p.text).slice(0,20))+'」を連作から外す" data-act="series-remove-poem" data-id="'+p.id+'">外す</button></div>'+
+      '<input class="inline-field" style="width:100%;margin-top:.35rem" aria-label="場面メモ" placeholder="場面メモ（この首の場面・役割など）" '+
+      'data-scene-memo="'+p.id+'" value="'+esc(p.sceneMemo||"")+'"></div>';
+  });
+  var q=ui.pickerQuery.trim();
+  var cand=state.poems.filter(function(p){
+    if(p.seriesId===s.id)return false;
+    if(ui.pickerOnlyUnassigned&&p.seriesId!=null)return false;
+    if(q&&!(p.text.includes(q)||p.kotobagaki.includes(q)||p.memo.includes(q)))return false;
+    return true;});
+  h+='<p class="tiny dim" style="letter-spacing:.15em;margin:1rem 0 .3rem">歌を足す</p>'+
+    '<div class="row"><label class="searchbox grow"><span aria-hidden="true">🔍</span>'+
+    '<input id="picker-search" aria-label="追加する歌を検索" placeholder="歌・詞書・メモから探す" value="'+esc(ui.pickerQuery)+'"></label>'+
+    '<label class="checkline"><input type="checkbox" id="picker-only" aria-label="連作なしの歌だけ表示"'+
+    (ui.pickerOnlyUnassigned?" checked":"")+">連作なしだけ</label></div>";
+  if(!state.poems.length)h+='<p class="small dim">まだ歌がない。先に一首作ってな。</p>';
+  cand.forEach(function(p){
+    var cur=p.seriesId!=null?seriesById(p.seriesId):null;
+    h+='<label class="checkline"><input type="checkbox" data-picker="'+p.id+'" aria-label="「'+
+      esc(stripRuby(p.text).slice(0,30))+'」を選ぶ"'+(ui.pickerSelected[p.id]?" checked":"")+">"+
+      '<span class="font-poem grow">'+rubyHTML(p.text)+"</span>"+
+      (cur?'<span class="badge">現在：'+esc(stripRuby(cur.title))+"（移る）</span>":'<span class="badge">連作なし</span>')+
+      '<span class="small dim">'+(p.status==="draft"?"制作中":"完成")+"</span></label>";
+  });
+  var selCount=Object.keys(ui.pickerSelected).filter(function(k){return ui.pickerSelected[k];}).length;
+  h+='<div class="row" style="margin-top:.6rem"><button type="button" class="btn primary" data-act="series-add-selected" data-id="'+s.id+'"'+
+    (selCount?"":" disabled")+">選んだ"+selCount+"首を入れる</button></div></div>";
+  return h;
+}
+
+function poemCardHTML(p){
+  var st=state.settings,series=p.seriesId!=null?seriesById(p.seriesId):null;
+  var fs=Math.round(19*st.textScale);
+  var h='<article class="card" aria-label="短歌">';
+  h+='<div class="row"><span class="badge'+(p.status==="done"?" done":"")+'">'+(p.status==="done"?"完成":"制作中")+"</span>"+
+    (series?'<span class="badge font-poem">'+rubyHTML(series.title)+"</span>":"")+
+    '<span class="tiny dim">'+fmtDate(p.updatedAt)+"</span><span class='grow'></span>"+
+    '<button type="button" class="iconbtn'+(p.isFavorite?" fav":"")+'" aria-label="'+(p.isFavorite?"お気に入りから外す":"お気に入りに追加")+
+      '" aria-pressed="'+p.isFavorite+'" data-act="fav" data-id="'+p.id+'">'+(p.isFavorite?"♥":"♡")+"</button>"+
+    '<button type="button" class="iconbtn" aria-label="この歌を縦書きで大きく見る" data-act="vertical-open" data-id="'+p.id+'">縦</button>'+
+    '<button type="button" class="iconbtn" aria-label="この歌を縦書き画像にする" data-act="poem-image" data-id="'+p.id+'">🖼</button>'+
+    '<button type="button" class="iconbtn" aria-label="この歌を編集" data-act="poem-edit" data-id="'+p.id+'">✎</button>'+
+    '<button type="button" class="iconbtn" aria-label="この歌を削除" data-act="poem-delete" data-id="'+p.id+'">🗑</button></div>';
+  if(ui.confirmDeletePoemId===p.id){
+    h+='<div class="notice">この歌と推敲候補を全部消す？ '+
+      '<button type="button" class="btn danger" data-act="poem-delete-confirm" data-id="'+p.id+'">消す</button> '+
+      '<button type="button" class="btn" data-act="poem-delete-cancel">やめる</button></div>';
+  }
+  if(ui.editingPoemId===p.id){
+    h+='<label class="small dim">詞書</label>'+
+      '<textarea id="edit-kotobagaki-'+p.id+'" class="field font-poem" rows="2" placeholder="歌の前に置く前書き。空にすると詞書なしになる">'+esc(p.kotobagaki)+"</textarea>"+
+      '<div class="row" style="margin:.35rem 0"><button type="button" class="btn" data-act="ruby-edit-kotobagaki" data-id="'+p.id+'">詞書の選んだ文字にルビをつける</button></div>'+
+      '<label class="small dim">歌</label>'+
+      '<textarea id="edit-text-'+p.id+'" class="field font-poem" rows="2" style="font-size:1.2rem">'+esc(p.text)+"</textarea>"+
+      '<div class="row" style="margin:.35rem 0"><button type="button" class="btn" data-act="ruby-edit-text" data-id="'+p.id+'">選んだ文字にルビをつける</button></div>'+
+      '<div class="row"><select id="edit-series-'+p.id+'" class="inline-field" aria-label="編集：連作">'+seriesOptions(p.seriesId,true)+"</select>"+
+      '<select id="edit-status-'+p.id+'" class="inline-field" aria-label="編集：状態">'+
+      '<option value="draft"'+(p.status==="draft"?" selected":"")+'>制作中</option>'+
+      '<option value="done"'+(p.status==="done"?" selected":"")+'>完成</option></select>'+
+      '<input id="edit-memo-'+p.id+'" class="inline-field grow" aria-label="編集：メモ" placeholder="メモ" value="'+esc(p.memo)+'">'+
+      '<button type="button" class="btn primary" data-act="poem-edit-save" data-id="'+p.id+'">保存</button>'+
+      '<button type="button" class="btn" data-act="poem-edit-cancel">やめる</button></div>';
+  }else{
+    if(st.verticalAll){
+      h+='<div style="display:flex;justify-content:center;min-height:16rem;padding:.6rem 0">'+
+        (p.kotobagaki?'<div class="vertical-text kotobagaki" style="font-size:'+Math.round(fs*KOTOBAGAKI_RATIO)+
+          'px;font-weight:'+st.textWeight+';max-height:20rem">'+rubyHTML(p.kotobagaki,true)+"</div>":"")+
+        '<div class="vertical-text poem-text" style="font-size:'+fs+'px;font-weight:'+st.textWeight+';max-height:20rem">'+
+        rubyHTML(p.text,true)+"</div></div>";
+    }else{
+      if(p.kotobagaki)h+='<p class="kotobagaki" style="margin:.5rem 0 0;font-size:'+Math.round(fs*KOTOBAGAKI_RATIO)+
+        'px;font-weight:'+st.textWeight+'">'+rubyHTML(p.kotobagaki)+"</p>";
+      h+='<p class="poem-text" style="margin:.45rem 0 0;font-size:'+fs+'px;font-weight:'+st.textWeight+'">'+rubyHTML(p.text)+"</p>";
+    }
+    if(p.memo)h+='<p class="small dim" style="margin:.55rem 0 0">メモ：'+esc(p.memo)+"</p>";
+    if(p.sceneMemo)h+='<p class="small dim" style="margin:.3rem 0 0">場面：'+esc(p.sceneMemo)+"</p>";
+    h+='<div class="row" style="margin-top:.7rem"><button type="button" class="btn" data-act="status-toggle" data-id="'+p.id+'">'+
+      (p.status==="draft"?"完成にする":"制作中に戻す")+"</button>"+
+      '<label class="small dim">連作 <select class="inline-field" aria-label="この歌の連作を変更" data-poem-series="'+p.id+'">'+
+      seriesOptions(p.seriesId,true)+"</select></label></div>";
+  }
+  /* 推敲候補 */
+  var open=!!ui.candidateOpen[p.id];
+  h+='<div style="margin-top:.8rem;border-top:1px solid var(--border);padding-top:.6rem">'+
+    '<button type="button" class="btn" aria-expanded="'+open+'" data-act="candidates-toggle" data-id="'+p.id+'">推敲候補（'+
+    p.candidates.length+"）"+(open?" ▲":" ▼")+"</button>";
+  if(open){
+    if(!p.candidates.length)h+='<p class="small dim">まだ候補はない。別の言い回しが浮かんだら足してみて。</p>';
+    p.candidates.forEach(function(c){
+      h+='<div class="candidate"><p class="poem-text" style="margin:0;font-size:'+Math.round(fs*0.95)+
+        'px;font-weight:'+st.textWeight+'">'+rubyHTML(c.text)+"</p>"+
+        (c.memo?'<p class="small dim" style="margin:.25rem 0 0">'+esc(c.memo)+"</p>":"")+
+        '<div class="row" style="margin-top:.4rem"><button type="button" class="btn" aria-label="この候補を定稿にする" data-act="candidate-promote" data-id="'+p.id+'" data-cid="'+c.id+'">定稿にする</button>'+
+        '<button type="button" class="btn" aria-label="この候補を削除" data-act="candidate-delete" data-id="'+p.id+'" data-cid="'+c.id+'">候補を消す</button></div>';
+      if(ui.confirmDeleteCandidate===c.id){
+        h+='<div class="notice">この候補を消す？ <button type="button" class="btn danger" data-act="candidate-delete-confirm" data-id="'+p.id+'" data-cid="'+c.id+'">消す</button> '+
+          '<button type="button" class="btn" data-act="candidate-delete-cancel">やめる</button></div>';
+      }
+      h+="</div>";
+    });
+    h+='<p class="tiny dim" style="margin:.6rem 0 .3rem">候補にもルビは 俯瞰《ふかん》 の形で書けるで。</p>'+
+      '<textarea id="cand-text-'+p.id+'" class="field font-poem" rows="2" placeholder="候補の一首"></textarea>'+
+      '<div class="row" style="margin-top:.4rem"><button type="button" class="btn" data-act="ruby-candidate" data-id="'+p.id+'">選んだ文字にルビをつける</button>'+
+      '<input id="cand-memo-'+p.id+'" class="inline-field grow" aria-label="候補のメモ" placeholder="候補のメモ（任意）">'+
+      '<button type="button" class="btn primary" data-act="candidate-add" data-id="'+p.id+'">候補を足す</button></div>';
+  }
+  h+="</div></article>";
+  return h;
+}
+
+/* ---------- メイン画面の操作 ---------- */
+function val(id){var el=document.getElementById(id);return el?el.value:"";}
+function drawGacha(count){
+  var picks=[],used={};
+  for(var i=0;i<count;i++){var slot=WORD_SLOTS[i%WORD_SLOTS.length],w="",guard=0;
+    do{w=slot.words[Math.floor(Math.random()*slot.words.length)];guard++;}while(used[w]&&guard<10);
+    used[w]=1;picks.push({label:slot.label,word:w});}
+  return picks;
+}
+function bindMain(){
+  var search=document.getElementById("search");
+  if(search)search.addEventListener("input",function(){
+    ui.query=search.value;var pos=search.selectionStart;render();
+    var s2=document.getElementById("search");if(s2){s2.focus();try{s2.setSelectionRange(pos,pos);}catch(e){}}});
+  var ps=document.getElementById("picker-search");
+  if(ps)ps.addEventListener("input",function(){ui.pickerQuery=ps.value;var pos=ps.selectionStart;render();
+    var p2=document.getElementById("picker-search");if(p2){p2.focus();try{p2.setSelectionRange(pos,pos);}catch(e){}}});
+  var po=document.getElementById("picker-only");
+  if(po)po.addEventListener("change",function(){ui.pickerOnlyUnassigned=po.checked;render();});
+  document.querySelectorAll("[data-picker]").forEach(function(cb){
+    cb.addEventListener("change",function(){ui.pickerSelected[cb.getAttribute("data-picker")]=cb.checked;render();});});
+  document.querySelectorAll("[data-scene-memo]").forEach(function(inp){
+    inp.addEventListener("change",function(){var p=poemById(Number(inp.getAttribute("data-scene-memo")));
+      if(p){p.sceneMemo=inp.value;touch(p);save();notice("場面メモを保存したで。");}});});
+  document.querySelectorAll("[data-poem-series]").forEach(function(sel){
+    sel.addEventListener("change",function(){var p=poemById(Number(sel.getAttribute("data-poem-series")));
+      if(!p)return;setPoemSeries(p,sel.value?Number(sel.value):null);save();render();});});
+  var jf=document.getElementById("json-file");
+  if(jf)jf.addEventListener("change",function(){if(jf.files&&jf.files[0])importJSONFile(jf.files[0]);jf.value="";});
+  document.querySelectorAll("#app [data-act]").forEach(function(btn){
+    btn.addEventListener("click",function(){mainAction(btn.getAttribute("data-act"),btn);});});
+}
+function setPoemSeries(p,sid){
+  p.seriesId=sid;
+  if(sid!=null){var max=-1;seriesPoems(sid).forEach(function(x){if(x.id!==p.id)max=Math.max(max,x.seriesOrder);});
+    p.seriesOrder=max+1;}
+  touch(p);
+}
+function mainAction(act,btn){
+  var id=btn.getAttribute("data-id")?Number(btn.getAttribute("data-id")):null;
+  var p=id!=null?poemById(id):null;
+  switch(act){
+    case "text-scale":state.settings.textScale=Number(btn.getAttribute("data-v"));save();render();break;
+    case "text-weight":state.settings.textWeight=Number(btn.getAttribute("data-v"));save();render();break;
+    case "toggle-vertical-all":state.settings.verticalAll=!state.settings.verticalAll;save();render();break;
+    case "tab":ui.tab=btn.getAttribute("data-v");render();break;
+    case "gacha-count":ui.gachaCount=Number(btn.getAttribute("data-v"));render();break;
+    case "gacha-draw":ui.gachaResult=drawGacha(ui.gachaCount);render();break;
+    case "gacha-use":{
+      if(!ui.gachaResult)break;
+      var words=ui.gachaResult.map(function(r){return r.word;});
+      render();
+      var memo=document.getElementById("new-memo");
+      if(memo)memo.value=(memo.value?memo.value+" ":"")+"ガチャ："+words.join("・");
+      notice("ガチャの言葉「"+words.join("」「")+"」を新しい歌のメモに入れたで。下の欄で詠んでみて。");
+      var t=document.getElementById("new-poem-text");if(t){t.focus();t.scrollIntoView({behavior:"smooth",block:"center"});}
+      break;}
+    case "kotobagaki-new-show":ui.showKotobagakiNew=true;render();
+      {var k=document.getElementById("new-kotobagaki");if(k)k.focus();}break;
+    case "kotobagaki-new-hide":ui.showKotobagakiNew=false;render();break;
+    case "ruby-new-text":if(!wrapRuby(document.getElementById("new-poem-text")))
+      notice("ルビをつけたい文字を、歌の欄で先に選んでから押してな。");break;
+    case "ruby-new-kotobagaki":if(!wrapRuby(document.getElementById("new-kotobagaki")))
+      notice("ルビをつけたい文字を、詞書の欄で先に選んでから押してな。");break;
+    case "create-poem":{
+      var text=val("new-poem-text").trim();
+      if(!text){notice("歌が空やで。一首書いてから足してな。");
+        var nt=document.getElementById("new-poem-text");if(nt)nt.focus();break;}
+      var np={id:uid(),text:text,kotobagaki:ui.showKotobagakiNew?val("new-kotobagaki"):"",
+        memo:val("new-memo"),sceneMemo:"",seriesId:null,seriesOrder:0,isFavorite:false,
+        status:"draft",createdAt:nowISO(),updatedAt:nowISO(),candidates:[]};
+      state.poems.push(np);
+      var sid=val("new-series");if(sid)setPoemSeries(np,Number(sid));
+      ui.showKotobagakiNew=false;save();render();notice("歌を足したで。推敲候補はあとからいくらでも足せる。");
+      break;}
+    case "series-create":{
+      var title=val("new-series-title").trim();
+      if(!title){notice("連作のタイトルを入れてな。");break;}
+      state.series.push({id:uid(),title:title,note:val("new-series-note"),createdAt:nowISO()});
+      save();render();notice("連作「"+stripRuby(title)+"」を作ったで。");break;}
+    case "series-filter":ui.seriesFilter=(ui.seriesFilter===id?null:id);render();break;
+    case "series-filter-clear":ui.seriesFilter=null;render();break;
+    case "series-edit":ui.editingSeriesId=id;render();break;
+    case "series-edit-cancel":ui.editingSeriesId=null;render();break;
+    case "series-edit-save":{var s=seriesById(id);if(!s)break;
+      var t2=val("edit-series-title").trim();if(!t2){notice("タイトルは空にできへんで。");break;}
+      s.title=t2;s.note=val("edit-series-note");ui.editingSeriesId=null;save();render();break;}
+    case "series-delete":ui.confirmDeleteSeriesId=id;render();break;
+    case "series-delete-cancel":ui.confirmDeleteSeriesId=null;render();break;
+    case "series-delete-confirm":{
+      state.poems.forEach(function(x){if(x.seriesId===id){x.seriesId=null;touch(x);}});
+      state.series=state.series.filter(function(x){return x.id!==id;});
+      delete state.settings.seriesImg[id];
+      if(ui.seriesFilter===id)ui.seriesFilter=null;
+      if(ui.manageSeriesId===id)ui.manageSeriesId=null;
+      ui.confirmDeleteSeriesId=null;save();render();notice("連作を消したで。歌は残っとる。");break;}
+    case "series-manage":ui.manageSeriesId=(ui.manageSeriesId===id?null:id);
+      ui.pickerSelected={};ui.pickerQuery="";render();break;
+    case "series-manage-close":ui.manageSeriesId=null;render();break;
+    case "series-remove-poem":if(p){p.seriesId=null;touch(p);save();render();}break;
+    case "series-move":{if(!p||p.seriesId==null)break;
+      var arr=seriesPoems(p.seriesId),idx=arr.findIndex(function(x){return x.id===p.id;});
+      var j=idx+Number(btn.getAttribute("data-dir"));
+      if(j<0||j>=arr.length)break;
+      var tmp=arr[idx];arr[idx]=arr[j];arr[j]=tmp;
+      arr.forEach(function(x,i){x.seriesOrder=i;});save();render();break;}
+    case "series-add-selected":{
+      var ids=Object.keys(ui.pickerSelected).filter(function(k){return ui.pickerSelected[k];}).map(Number);
+      ids.forEach(function(pid){var pp=poemById(pid);if(pp)setPoemSeries(pp,id);});
+      ui.pickerSelected={};save();render();notice(ids.length+"首を連作に入れたで。");break;}
+    case "fav":if(p){p.isFavorite=!p.isFavorite;touch(p);save();render();}break;
+    case "status-toggle":if(p){p.status=p.status==="draft"?"done":"draft";touch(p);save();render();}break;
+    case "poem-edit":ui.editingPoemId=id;render();break;
+    case "poem-edit-cancel":ui.editingPoemId=null;render();break;
+    case "ruby-edit-text":if(!wrapRuby(document.getElementById("edit-text-"+id)))
+      notice("ルビをつけたい文字を先に選んでから押してな。");break;
+    case "ruby-edit-kotobagaki":if(!wrapRuby(document.getElementById("edit-kotobagaki-"+id)))
+      notice("ルビをつけたい文字を先に選んでから押してな。");break;
+    case "poem-edit-save":{if(!p)break;
+      var et=val("edit-text-"+id).trim();if(!et){notice("歌は空にできへんで。");break;}
+      p.text=et;p.kotobagaki=val("edit-kotobagaki-"+id);p.memo=val("edit-memo-"+id);
+      p.status=val("edit-status-"+id)==="done"?"done":"draft";
+      var es=val("edit-series-"+id);var nsid=es?Number(es):null;
+      if(nsid!==p.seriesId)setPoemSeries(p,nsid);
+      touch(p);ui.editingPoemId=null;save();render();notice("保存したで。");break;}
+    case "poem-delete":ui.confirmDeletePoemId=id;render();break;
+    case "poem-delete-cancel":ui.confirmDeletePoemId=null;render();break;
+    case "poem-delete-confirm":
+      state.poems=state.poems.filter(function(x){return x.id!==id;});
+      delete state.settings.singleFree[id];
+      ui.confirmDeletePoemId=null;save();render();notice("歌を消したで。");break;
+    case "candidates-toggle":ui.candidateOpen[id]=!ui.candidateOpen[id];render();break;
+    case "ruby-candidate":if(!wrapRuby(document.getElementById("cand-text-"+id)))
+      notice("ルビをつけたい文字を候補の欄で先に選んでから押してな。");break;
+    case "candidate-add":{if(!p)break;
+      var ct=val("cand-text-"+id).trim();if(!ct){notice("候補が空やで。");break;}
+      p.candidates.push({id:uid(),text:ct,memo:val("cand-memo-"+id),createdAt:nowISO()});
+      touch(p);save();render();notice("推敲候補を足したで。");break;}
+    case "candidate-promote":{if(!p)break;
+      var cid=Number(btn.getAttribute("data-cid"));
+      var cand=p.candidates.find(function(c){return c.id===cid;});if(!cand)break;
+      p.candidates=p.candidates.filter(function(c){return c.id!==cid;});
+      p.candidates.push({id:uid(),text:p.text,memo:"前の定稿",createdAt:nowISO()});
+      p.text=cand.text;touch(p);save();render();notice("候補を定稿にしたで。前の定稿は候補に残しといた。");break;}
+    case "candidate-delete":ui.confirmDeleteCandidate=Number(btn.getAttribute("data-cid"));render();break;
+    case "candidate-delete-cancel":ui.confirmDeleteCandidate=null;render();break;
+    case "candidate-delete-confirm":{if(!p)break;
+      var cid2=Number(btn.getAttribute("data-cid"));
+      p.candidates=p.candidates.filter(function(c){return c.id!==cid2;});
+      ui.confirmDeleteCandidate=null;touch(p);save();render();break;}
+    case "vertical-open":if(p)openVertical(p);break;
+    case "poem-image":if(p)openImageDialog({mode:"single",poem:p});break;
+    case "series-image":{var sr=seriesById(id);if(sr)openImageDialog({mode:"series",series:sr});break;}
+    case "list-export-open":openListExport();break;
+    case "json-export":exportJSON();break;
+    case "json-import-open":{var jf=document.getElementById("json-file");if(jf)jf.click();break;}
+    case "save-self-html":saveSelfHTML();break;
+  }
+}
+
+/* ---------- 縦書きオーバーレイ ---------- */
+function openVertical(p){
+  var ov=document.getElementById("overlay");
+  var st=state.settings,fs=Math.round(30*st.textScale);
+  ov.innerHTML='<div class="dialog" role="dialog" aria-modal="true" aria-label="縦書き表示">'+
+    '<div class="dialog-inner" style="min-height:100%;display:flex;flex-direction:column">'+
+    '<div class="dialog-head"><span class="grow"></span>'+
+    '<button type="button" class="iconbtn'+(p.isFavorite?" fav":"")+'" aria-label="'+(p.isFavorite?"お気に入りから外す":"お気に入りに追加")+'" id="v-fav">'+(p.isFavorite?"♥":"♡")+"</button>"+
+    '<button type="button" class="iconbtn" aria-label="この歌を縦書き画像にする" id="v-image">🖼</button>'+
+    '<button type="button" class="iconbtn" aria-label="縦書き表示を閉じる" id="v-close">✕</button></div>'+
+    '<div style="flex:1;display:flex;justify-content:center;align-items:center;padding:1rem 0">'+
+    (p.kotobagaki?'<div class="vertical-text kotobagaki" style="font-size:'+Math.round(fs*KOTOBAGAKI_RATIO)+
+      'px;font-weight:'+st.textWeight+';max-height:78vh">'+rubyHTML(p.kotobagaki,true)+"</div>":"")+
+    '<div class="vertical-text poem-text" style="font-size:'+fs+'px;font-weight:'+st.textWeight+';max-height:78vh">'+
+    rubyHTML(p.text,true)+"</div></div></div></div>";
+  document.getElementById("v-close").onclick=function(){ov.innerHTML="";};
+  document.getElementById("v-image").onclick=function(){ov.innerHTML="";openImageDialog({mode:"single",poem:p});};
+  document.getElementById("v-fav").onclick=function(){p.isFavorite=!p.isFavorite;touch(p);save();render();openVertical(p);};
+}
+
+/* ---------- モーダル ---------- */
+function openModal(html){
+  var ov=document.getElementById("overlay");
+  ov.innerHTML='<div class="modal-bg" role="dialog" aria-modal="true"><div class="modal">'+html+"</div></div>";
+  ov.querySelector(".modal-bg").addEventListener("click",function(e){if(e.target===e.currentTarget)ov.innerHTML="";});
+  return ov;
+}
+function closeModal(){document.getElementById("overlay").innerHTML="";}
+
+/* ---------- ダウンロード / 共有 ---------- */
+function downloadBlob(blob,filename){
+  var url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+}
+function pad2(n){return String(n).padStart(2,"0");}
+function fileDate(){var d=new Date();return d.getFullYear()+pad2(d.getMonth()+1)+pad2(d.getDate())+"-"+pad2(d.getHours())+pad2(d.getMinutes());}
+function shareFile(blob,filename,title){
+  var file=new File([blob],filename,{type:blob.type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    return navigator.share({files:[file],title:title||filename}).then(function(){return true;})
+      .catch(function(){return false;});
+  }
+  downloadBlob(blob,filename);return Promise.resolve(false);
+}
+
+/* ---------- JSON 全データ書き出し・読み込み ---------- */
+function bufToBase64(buf){
+  var bytes=new Uint8Array(buf),out="",CH=0x8000;
+  for(var i=0;i<bytes.length;i+=CH)out+=String.fromCharCode.apply(null,bytes.subarray(i,i+CH));
+  return btoa(out);
+}
+function base64ToBuf(b64){
+  var bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function exportJSON(){
+  saveNow();
+  fontDbOp("readonly",function(s){return s.getAll();}).catch(function(){return[];}).then(function(recs){
+    var data={app:"tanka-super-memo-standalone",version:1,exportedAt:nowISO(),
+      poems:state.poems,series:state.series,settings:state.settings,
+      localFonts:(recs||[]).map(function(r){return{id:r.id,label:r.label,fileName:r.fileName,size:r.size,dataBase64:bufToBase64(r.buffer)};})};
+    downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}),
+      "tanka-memo-backup-"+fileDate()+".json");
+    notice("JSONを書き出したで。歌"+state.poems.length+"首・連作"+state.series.length+"件・端末内フォント"+(recs||[]).length+"件入りや。");
+  });
+}
+function importJSONFile(file){
+  file.text().then(function(text){
+    var data;try{data=JSON.parse(text);}catch(e){notice("JSONとして読み取れへんかった。");return;}
+    if(!data||!Array.isArray(data.poems)||!Array.isArray(data.series)){
+      notice("このファイルは短歌メモ帳の控えやないみたい。");return;}
+    var fontCount=Array.isArray(data.localFonts)?data.localFonts.length:0;
+    var ov=openModal('<h3 class="font-poem" style="margin-top:0">JSONを読み込む</h3>'+
+      '<p class="small" style="line-height:1.8">歌 '+data.poems.length+"首・連作 "+data.series.length+
+      "件・端末内フォント "+fontCount+"件が入っとる。<br>"+
+      "「置き換える」は今のデータを全部この控えに差し替える（今の歌は消える）。"+
+      "「合流させる」は今の歌を残したまま、控えの歌・連作を足す。</p>"+
+      '<div class="row"><button type="button" class="btn danger" id="imp-replace">置き換える</button>'+
+      '<button type="button" class="btn primary" id="imp-merge">合流させる</button>'+
+      '<button type="button" class="btn" id="imp-cancel">やめる</button></div>');
+    ov.querySelector("#imp-cancel").onclick=closeModal;
+    ov.querySelector("#imp-replace").onclick=function(){applyImport(data,"replace");};
+    ov.querySelector("#imp-merge").onclick=function(){applyImport(data,"merge");};
+  }).catch(function(){notice("ファイルを読めへんかった。");});
+}
+function applyImport(data,mode){
+  var incoming=normalizeState(data);
+  var fonts=Array.isArray(data.localFonts)?data.localFonts:[];
+  var fontJobs=fonts.map(function(f){
+    try{var rec={id:String(f.id||uid()),label:f.label||"端末内フォント",fileName:f.fileName||"",size:f.size||0,
+      buffer:base64ToBuf(f.dataBase64||"")};
+      return fontDbOp("readwrite",function(s){return s.put(rec);}).catch(function(){});
+    }catch(e){return Promise.resolve();}
+  });
+  Promise.all(fontJobs).then(refreshLocalFonts).then(function(){
+    if(mode==="replace"){state=incoming;}
+    else{
+      var seriesIdMap={};
+      incoming.series.forEach(function(s){
+        var exists=state.series.find(function(x){return x.id===s.id;});
+        if(exists){var copy=Object.assign({},s,{id:uid()});seriesIdMap[s.id]=copy.id;state.series.push(copy);}
+        else{seriesIdMap[s.id]=s.id;state.series.push(s);}});
+      incoming.poems.forEach(function(p){
+        if(p.seriesId!=null&&seriesIdMap[p.seriesId]!=null)p.seriesId=seriesIdMap[p.seriesId];
+        if(poemById(p.id))p.id=uid();
+        state.poems.push(p);});
+    }
+    saveNow();closeModal();render();
+    notice(mode==="replace"?"控えに置き換えたで。歌"+state.poems.length+"首や。":
+      "合流させたで。歌は全部で"+state.poems.length+"首になった。");
+  });
+}
+function saveSelfHTML(){
+  var clone=document.documentElement.cloneNode(true);
+  var app=clone.querySelector("#app");if(app)app.innerHTML="";
+  var ov=clone.querySelector("#overlay");if(ov)ov.innerHTML="";
+  var html="<!doctype html>\n"+clone.outerHTML;
+  downloadBlob(new Blob([html],{type:"text/html"}),"tanka-super-memo-standalone.html");
+  notice("アプリ自体をHTMLファイルで保存したで。このファイルを開けば、どこでも同じメモ帳が使える。データはJSONの控えで移してな。");
+}
+
+/* ---------- リストのエクスポート（CSV/TSV/TXT） ---------- */
+var exportUI={format:"csv",scope:"all",order:"oldest",includeCandidates:true};
+function exportRows(poems,includeCandidates){
+  var rows=[["歌","詞書","メモ","場面メモ","連作","状態","お気に入り","作成日","更新日"]];
+  poems.forEach(function(p){
+    var s=p.seriesId!=null?seriesById(p.seriesId):null;
+    rows.push([p.text,p.kotobagaki,p.memo,p.sceneMemo||"",s?stripRuby(s.title):"",
+      p.status==="done"?"完成":"制作中",p.isFavorite?"★":"",p.createdAt,p.updatedAt]);
+    if(includeCandidates)p.candidates.forEach(function(c){
+      rows.push(["（候補）"+c.text,"",c.memo,"",s?stripRuby(s.title):"","候補","",c.createdAt,""]);});
+  });
+  return rows;
+}
+function buildExportContent(){
+  var poems=exportUI.scope==="filtered"?filteredPoems():state.poems.slice();
+  poems.sort(function(a,b){return exportUI.order==="oldest"?
+    (a.createdAt<b.createdAt?-1:1):(a.createdAt>b.createdAt?-1:1);});
+  if(exportUI.format==="txt"){
+    return poems.map(function(p){
+      var s=p.seriesId!=null?seriesById(p.seriesId):null,lines=[];
+      if(s)lines.push("【"+stripRuby(s.title)+"】");
+      if(p.kotobagaki)lines.push(p.kotobagaki);
+      lines.push(p.text);
+      if(p.memo)lines.push("メモ："+p.memo);
+      if(p.sceneMemo)lines.push("場面："+p.sceneMemo);
+      if(exportUI.includeCandidates)p.candidates.forEach(function(c){
+        lines.push("（候補）"+c.text+(c.memo?"　"+c.memo:""));});
+      return lines.join("\n");}).join("\n\n")+(poems.length?"\n":"");
+  }
+  var rows=exportRows(poems,exportUI.includeCandidates);
+  if(exportUI.format==="csv"){
+    return "\ufeff"+rows.map(function(r){return r.map(function(c){
+      return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\r\n");
+  }
+  return rows.map(function(r){return r.map(function(c){
+    return String(c).replace(/[\t\r\n]+/g," ");}).join("\t");}).join("\n");
+}
+function openListExport(){
+  function seg(label,key,options){
+    return '<div class="ctl"><h3>'+label+'</h3><div class="row" role="group" aria-label="'+label+'">'+
+      options.map(function(o){return '<button type="button" class="chip" aria-pressed="'+(exportUI[key]===o[0])+
+        '" data-exp="'+key+'" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div></div>";
+  }
+  var content=buildExportContent();
+  var filename="tanka-list-"+fileDate()+"."+exportUI.format;
+  var ov=openModal('<div class="row"><h3 class="font-poem" style="margin:0">リストをエクスポート</h3>'+
+    '<span class="grow"></span><button type="button" class="iconbtn" aria-label="エクスポートを閉じる" id="exp-close">✕</button></div>'+
+    '<p class="small dim">作った歌をファイルに書き出せるで</p>'+
+    seg("対象","scope",[["all","すべての歌"],["filtered","いま表示中の歌"]])+
+    seg("形式","format",[["csv","CSV"],["tsv","TSV"],["txt","テキスト"]])+
+    seg("並び順","order",[["oldest","古い順"],["newest","新しい順"]])+
+    '<label class="checkline"><input type="checkbox" id="exp-cand" aria-label="推敲候補も含める"'+
+    (exportUI.includeCandidates?" checked":"")+">推敲候補も含める</label>"+
+    (content?'<textarea class="field" rows="8" readonly aria-label="エクスポート内容のプレビュー" id="exp-preview">'+esc(content)+"</textarea>"
+      :'<p class="small dim">書き出す歌がない</p>')+
+    '<div class="row" style="margin-top:.8rem"><button type="button" class="btn primary" id="exp-download" aria-label="'+filename+'をダウンロードする">⬇ '+filename+"</button>"+
+    '<button type="button" class="btn" id="exp-share" aria-label="エクスポートしたファイルを共有する">共有</button>'+
+    '<button type="button" class="btn" id="exp-copy" aria-label="エクスポート内容をコピーする">コピー</button></div>');
+  ov.querySelector("#exp-close").onclick=closeModal;
+  ov.querySelectorAll("[data-exp]").forEach(function(b){b.onclick=function(){
+    exportUI[b.getAttribute("data-exp")]=b.getAttribute("data-v");openListExport();};});
+  ov.querySelector("#exp-cand").onchange=function(e){exportUI.includeCandidates=e.target.checked;openListExport();};
+  ov.querySelector("#exp-download").onclick=function(){
+    downloadBlob(new Blob([buildExportContent()],{type:"text/plain;charset=utf-8"}),
+      "tanka-list-"+fileDate()+"."+exportUI.format);};
+  ov.querySelector("#exp-share").onclick=function(){
+    shareFile(new Blob([buildExportContent()],{type:"text/plain;charset=utf-8"}),
+      "tanka-list-"+fileDate()+"."+exportUI.format,"短歌リスト");};
+  ov.querySelector("#exp-copy").onclick=function(){
+    var text=buildExportContent();
+    if(navigator.clipboard)navigator.clipboard.writeText(text).then(function(){notice("コピーしたで。");});
+  };
+}
+
+/* ---------- 縦書き画像：レイアウト ---------- */
+var ROTATE_CHARS=new Set(Array.from("ー―－〜～…‥（）()ｰ-‐─「」『』【】〔〕〈〉《》"));
+var SMALL_KANA=new Set(Array.from("ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ"));
+var TOP_RIGHT_PUNCT={"、":1,"。":1,"，":1,"．":1};
+function autoTextColor(bg){
+  var m=/^#([0-9a-f]{6})$/i.exec(bg||"");if(!m)return "#000000";
+  var n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  var lum=(0.299*r+0.587*g+0.114*b)/255;return lum>0.6?"#000000":"#ffffff";
+}
+function textColorValue(){
+  var c=TEXT_COLOR_CHOICES.find(function(x){return x.id===state.settings.textColorId;});
+  if(!c||c.value==null)return autoTextColor(state.settings.bgColor);
+  return c.value;
+}
+/* テキストを「文字アイテム」列に分解。ルビ付き区間は seg 情報を持つ */
+function flattenText(text,keyPrefix){
+  var items=[],segs=parseRubySegments(text||""),idx=0;
+  segs.forEach(function(seg,si){
+    var baseChars=Array.from(seg.base);
+    baseChars.forEach(function(ch,ci){
+      items.push({ch:ch,key:keyPrefix+":"+(idx++),segId:seg.ruby?keyPrefix+":seg"+si:null,
+        segIndex:ci,segLen:baseChars.length,ruby:seg.ruby||null});
+    });
+  });
+  return items;
+}
+/* 1首ぶんの列を作る。layout: single=一列 / columns=句ごとに列分け */
+function poemColumns(text,layout,keyPrefix,phraseSpacing){
+  var items=flattenText(text,keyPrefix);
+  if(layout==="single"){
+    var col=[];
+    items.forEach(function(it){
+      if(it.ch===" "||it.ch==="　")col.push({gap:0.85*phraseSpacing});
+      else if(it.ch==="\n")col.push({gap:0.6});
+      else col.push(it);
+    });
+    return[col];
+  }
+  var phrases=[[]];
+  items.forEach(function(it){
+    if(it.ch===" "||it.ch==="　"||it.ch==="\n"){if(phrases[phrases.length-1].length)phrases.push([]);}
+    else phrases[phrases.length-1].push(it);
+  });
+  phrases=phrases.filter(function(ph){return ph.length;});
+  if(!phrases.length)phrases=[[]];
+  var cols=[],MAX=14;
+  phrases.forEach(function(ph){
+    for(var i=0;i<ph.length;i+=MAX)cols.push(ph.slice(i,i+MAX));
+  });
+  return cols;
+}
+function kotobagakiColumns(text,keyPrefix){
+  var items=flattenText(text,keyPrefix).filter(function(it){return it.ch!=="\n";});
+  var cols=[],MAX=20;
+  for(var i=0;i<items.length;i+=MAX)cols.push(items.slice(i,i+MAX));
+  return cols;
+}
+function columnUnits(col,charSpacing,phraseSpacing){
+  var u=0;col.forEach(function(it){u+=it.gap?it.gap:charSpacing;});return u;
+}
+
+/* 画像全体の配置を計算し、描画用 placedChars を返す。
+   ctx: {mode, entries:[{poemId,text,kotobagaki,scale,layout}], titleText, settings, size} */
+function computeLayout(ctx){
+  var s=ctx.settings,W=ctx.size.width,H=ctx.size.height;
+  var entries=ctx.entries;
+  var titleVertical=s.showTitle&&ctx.titleText&&s.titleLayout==="vertical";
+  var titleHorizontal=s.showTitle&&ctx.titleText&&s.titleLayout!=="vertical";
+  /* 各首の列構成（詞書列＋歌列）を em 単位で見積もる */
+  var built=entries.map(function(e){
+    var layout=e.layout||s.layout;
+    var pCols=poemColumns(e.text,layout,"p"+e.poemId,s.phraseSpacing);
+    var kCols=(s.showKotobagaki&&e.kotobagaki)?kotobagakiColumns(e.kotobagaki,"k"+e.poemId):[];
+    return{entry:e,pCols:pCols,kCols:kCols,scale:e.scale||1,fitScale:Math.min(e.scale||1,1.15)};
+  });
+  var titleCols=titleVertical?kotobagakiColumns(ctx.titleText,"title"):[];
+  /* 幅・高さの見積もり（em） */
+  function colWidthEm(scale){return 1.55*scale;}
+  var totalWidthEm=0,maxHeightEm=0;
+  built.forEach(function(b,bi){
+    var w=0;
+    b.kCols.forEach(function(){w+=colWidthEm(b.fitScale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.fitScale;});
+    if(b.kCols.length)w+=0.35*b.fitScale;
+    b.pCols.forEach(function(){w+=colWidthEm(b.fitScale)+0.34*s.phraseSpacing*b.fitScale;});
+    if(bi<built.length-1)w+=0.9*s.phraseSpacing;
+    totalWidthEm+=w;
+    b.pCols.forEach(function(c){maxHeightEm=Math.max(maxHeightEm,columnUnits(c,s.charSpacing,s.phraseSpacing)*b.fitScale);});
+    b.kCols.forEach(function(c){maxHeightEm=Math.max(maxHeightEm,columnUnits(c,s.charSpacing,s.phraseSpacing)*b.fitScale*KOTOBAGAKI_RATIO);});
+  });
+  var titleWidthEm=0;
+  if(titleVertical){
+    var tScale=(ctx.mode==="series"?1.12:0.95)*Math.min(s.titleScale,1.2);
+    titleCols.forEach(function(c){
+      titleWidthEm+=colWidthEm(tScale)+0.3;
+      maxHeightEm=Math.max(maxHeightEm,columnUnits(c,s.charSpacing,s.phraseSpacing)*tScale);});
+    titleWidthEm+=0.8;
+  }
+  if(!built.length&&!titleVertical){totalWidthEm=2;maxHeightEm=10;}
+  var marginX=W*0.07,marginY=H*0.08;
+  var availW=W-marginX*2,availH=H-marginY*2-(s.showAuthor&&state.settings.authorName?H*0.06:0);
+  var base=Math.min(availW/Math.max(totalWidthEm+titleWidthEm,0.1),
+                    availH/Math.max(maxHeightEm*s.stretchY,0.1));
+  base=Math.max(10,Math.min(base,H*0.085))*s.fontScale;
+  var placed=[],segments={};
+  function placeColumn(col,cx,topY,size,kind,poemId){
+    var y=topY,advance=size*s.charSpacing*s.stretchY;
+    col.forEach(function(it){
+      if(it.gap){y+=size*it.gap*s.stretchY;return;}
+      var pc={key:it.key,ch:it.ch,x:cx,y:y+advance/2,size:size,kind:kind,poemId:poemId};
+      placed.push(pc);
+      if(it.segId){
+        if(!segments[it.segId])segments[it.segId]={ruby:it.ruby,first:pc,last:pc,size:size,kind:kind,poemId:poemId,advance:advance};
+        segments[it.segId].last=pc;
+      }
+      y+=advance;
+    });
+    return y-topY;
+  }
+  /* ブロック全体の幅（px） */
+  var blockW=(totalWidthEm+titleWidthEm)*base;
+  var alignCx=s.align==="left"?W*0.30:s.align==="right"?W*0.70:W/2;
+  var blockRight=alignCx+blockW/2;
+  var centerY=H/2+(ctx.mode==="series"?s.poemOffsetY*base*0.1:0);
+  var cursorX=blockRight;
+  /* タイトル（縦書き）は右端 */
+  if(titleVertical){
+    var tSize=base*(ctx.mode==="series"?1.12:0.95)*s.titleScale;
+    var tOffX=s.titleOffsetX*base*0.1,tOffY=s.titleOffsetY*base*0.1;
+    titleCols.forEach(function(col){
+      var cx=cursorX-colWidthEm(tSize/base)*base/2+tOffX;
+      var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*tSize*s.stretchY;
+      placeColumn(col,cx,centerY-hgt/2+tOffY,tSize,"title",null);
+      cursorX-=(colWidthEm(tSize/base)+0.3)*base;
+    });
+    cursorX-=0.8*base;
+  }
+  var poemBlockTop=centerY,poemBlockBottom=centerY,poemLeft=cursorX,poemRight=cursorX;
+  built.forEach(function(b,bi){
+    var size=base*b.scale,kSize=size*KOTOBAGAKI_RATIO;
+    /* 単首では詞書を足しても歌が中央に来るよう、歌列の中心を alignCx に合わせる */
+    if(ctx.mode==="single"&&built.length===1){
+      var poemW=0;b.pCols.forEach(function(){poemW+=(colWidthEm(b.scale)+0.34*s.phraseSpacing*b.scale)*base;});
+      cursorX=alignCx+poemW/2;
+      if(b.kCols.length){
+        var kx=cursorX;
+        b.kCols.forEach(function(col){
+          var cx=kx+0.35*base+colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
+          var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY;
+          placeColumn(col,cx,centerY-hgt/2,kSize,"kotobagaki",b.entry.poemId);
+          kx+=(colWidthEm(b.scale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.scale)*base;
+        });
+        poemRight=Math.max(poemRight,kx);
+      }
+    }else{
+      b.kCols.forEach(function(col){
+        var cx=cursorX-colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
+        var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY;
+        var top=centerY-hgt/2;
+        placeColumn(col,cx,top,kSize,"kotobagaki",b.entry.poemId);
+        poemBlockTop=Math.min(poemBlockTop,top);poemBlockBottom=Math.max(poemBlockBottom,top+hgt);
+        cursorX-=(colWidthEm(b.scale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.scale)*base;
+      });
+      if(b.kCols.length)cursorX-=0.35*base;
+    }
+    b.pCols.forEach(function(col){
+      var cx=cursorX-colWidthEm(b.scale)*base/2;
+      var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*size*s.stretchY;
+      var top=centerY-hgt/2;
+      placeColumn(col,cx,top,size,"poem",b.entry.poemId);
+      poemBlockTop=Math.min(poemBlockTop,top);poemBlockBottom=Math.max(poemBlockBottom,top+hgt);
+      cursorX-=(colWidthEm(b.scale)+0.34*s.phraseSpacing*b.scale)*base;
+    });
+    poemLeft=Math.min(poemLeft,cursorX);
+    if(bi<built.length-1)cursorX-=0.9*s.phraseSpacing*base;
+  });
+  /* ルビ（縦書き：親文字の右側に、区間の長さに均等に散らす） */
+  Object.keys(segments).forEach(function(segId){
+    var seg=segments[segId];if(!seg.ruby)return;
+    var rubyChars=Array.from(seg.ruby),rSize=seg.size*0.38;
+    var top=seg.first.y-seg.advance/2,span=(seg.last.y+seg.advance/2)-top;
+    rubyChars.forEach(function(rc,i){
+      placed.push({key:segId+":ruby"+i,ch:rc,
+        x:seg.first.x+seg.size*0.66,
+        y:top+span*(i+0.5)/rubyChars.length,
+        size:rSize,kind:"ruby",poemId:seg.poemId,followKey:seg.first.key,parentKind:seg.kind});
+    });
+  });
+  /* 横書きタイトル（7位置） */
+  if(titleHorizontal){
+    var pos=s.titleLayout.replace("horizontal-","");
+    var hSize=base*1.1*s.titleScale;
+    var items=flattenText(ctx.titleText,"title");
+    var adv=hSize*1.04*s.charSpacing;
+    var totalW=items.length*adv;
+    var padX=W*0.07,padY=H*0.07;
+    var startX=pos.endsWith("left")?padX+adv/2:pos.endsWith("right")?W-padX-totalW+adv/2:W/2-totalW/2+adv/2;
+    var cy=pos.startsWith("top")?padY+hSize/2:pos.startsWith("bottom")?H-padY-hSize/2:H/2;
+    startX+=s.titleOffsetX*base*0.1;cy+=s.titleOffsetY*base*0.1;
+    var hSegs={};
+    items.forEach(function(it,i){
+      var pc={key:it.key,ch:it.ch,x:startX+i*adv,y:cy,size:hSize,kind:"title",poemId:null,horizontal:true};
+      placed.push(pc);
+      if(it.segId){if(!hSegs[it.segId])hSegs[it.segId]={ruby:it.ruby,first:pc,last:pc,size:hSize,adv:adv};
+        hSegs[it.segId].last=pc;}
+    });
+    Object.keys(hSegs).forEach(function(segId){
+      var seg=hSegs[segId];if(!seg.ruby)return;
+      var rubyChars=Array.from(seg.ruby),rSize=seg.size*0.38;
+      var left=seg.first.x-seg.adv/2,span=(seg.last.x+seg.adv/2)-left;
+      rubyChars.forEach(function(rc,i){
+        placed.push({key:segId+":ruby"+i,ch:rc,
+          x:left+span*(i+0.5)/rubyChars.length,
+          y:seg.first.y-seg.size*0.78,
+          size:rSize,kind:"ruby",poemId:null,followKey:seg.first.key,parentKind:"title",horizontal:true});
+      });
+    });
+  }
+  return{placed:placed,base:base,block:{left:poemLeft,right:Math.max(poemRight,blockRight),
+    top:poemBlockTop,bottom:poemBlockBottom}};
+}
+
+/* ---------- 縦書き画像：描画 ---------- */
+function drawImage(canvas,ctx,freeChars,selectedKey){
+  var s=ctx.settings,W=ctx.size.width,H=ctx.size.height;
+  if(canvas.width!==W)canvas.width=W;
+  if(canvas.height!==H)canvas.height=H;
+  var g=canvas.getContext("2d");
+  g.fillStyle=state.settings.bgColor;g.fillRect(0,0,W,H);
+  if(ctx.bgImage&&ctx.bgImage.img){
+    var img=ctx.bgImage.img;
+    var scale=s.bgFit==="cover"?Math.max(W/img.width,H/img.height):Math.min(W/img.width,H/img.height);
+    var dw=img.width*scale,dh=img.height*scale;
+    var dx=(W-dw)*(s.bgPosX/100),dy=(H-dh)*(s.bgPosY/100);
+    g.save();g.globalAlpha=s.bgOpacity;g.drawImage(img,dx,dy,dw,dh);g.restore();
+  }
+  var layout=computeLayout(ctx);
+  ctx.placed=layout.placed;ctx.base=layout.base;
+  var ink=textColorValue();
+  var bodyFont=resolveFont(s.fontId,s.fontWeight,s.fallbackFontId);
+  var titleFont=s.titleFontId==="same-as-body"?bodyFont:
+    resolveFont(s.titleFontId,s.titleFontWeight,s.titleFallbackFontId);
+  /* 白枠 */
+  if(s.frameEnabled){
+    var fw=W*s.frameWidthPct/100;
+    var fh=Math.max(layout.block.bottom-layout.block.top+layout.base*1.6,layout.base*4);
+    var fx=W*s.frameX/100-fw/2,fy=H*s.frameY/100-fh/2;
+    g.save();g.strokeStyle=ink;g.lineWidth=Math.max(2,W*0.0025);
+    g.strokeRect(fx,fy,fw,fh);g.restore();
+    ctx.frameRect={x:fx,y:fy,w:fw,h:fh};
+  }else ctx.frameRect=null;
+  function freeOf(key){return freeChars[key]||{dx:0,dy:0,scale:1,rotation:0};}
+  g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
+  layout.placed.forEach(function(pc){
+    var f=freeOf(pc.key),dx=f.dx||0,dy=f.dy||0;
+    if(pc.followKey){var ff=freeOf(pc.followKey);dx+=ff.dx||0;dy+=ff.dy||0;}
+    var x=pc.x+dx,y=pc.y+dy;
+    var font=(pc.kind==="title"||pc.parentKind==="title")?titleFont:bodyFont;
+    var size=pc.size*(f.scale||1);
+    g.save();
+    g.translate(x,y);
+    var rot=(f.rotation||0)*Math.PI/180;
+    if(!pc.horizontal&&ROTATE_CHARS.has(pc.ch))rot+=Math.PI/2;
+    if(rot)g.rotate(rot);
+    g.scale(s.stretchX,s.stretchY);
+    g.font=font.weight+" "+size+"px "+font.family;
+    var ox=0,oy=0;
+    if(!pc.horizontal){
+      if(TOP_RIGHT_PUNCT[pc.ch]){ox=size*0.32;oy=-size*0.32;}
+      else if(SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
+    }
+    g.fillText(pc.ch,ox,oy+size*0.02);
+    g.restore();
+    pc.drawX=x;pc.drawY=y;pc.drawSize=size;
+    if(selectedKey&&pc.key===selectedKey){
+      g.save();g.strokeStyle="#e0654f";g.lineWidth=3;g.setLineDash([8,6]);
+      var r=size*0.72;g.strokeRect(x-r,y-r,r*2,r*2);g.restore();
+    }
+  });
+  /* 作者名（下部中央） */
+  if(s.showAuthor&&state.settings.authorName.trim()){
+    var aSize=layout.base*0.42;
+    var ay=ctx.frameRect?ctx.frameRect.y+ctx.frameRect.h-aSize*0.9:H-aSize*1.4;
+    g.save();g.font=bodyFont.weight+" "+aSize+"px "+bodyFont.family;
+    g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
+    g.fillText(stripRuby(state.settings.authorName.trim()),W/2,ay);g.restore();
+  }
+  return layout;
+}
+function ensureFontsLoaded(ctx){
+  var s=ctx.settings;
+  var body=resolveFont(s.fontId,s.fontWeight,s.fallbackFontId);
+  var title=s.titleFontId==="same-as-body"?body:resolveFont(s.titleFontId,s.titleFontWeight,s.titleFallbackFontId);
+  var sample="あいうえお漢字短歌";
+  var jobs=[body,title].map(function(f){
+    try{return document.fonts.load(f.weight+' 40px "'+f.loadName+'"',sample).catch(function(){});}
+    catch(e){return Promise.resolve();}
+  });
+  return Promise.all(jobs);
+}
+
+/* ---------- 画像ダイアログ ---------- */
+var img=null; /* 現在の画像編集コンテキスト */
+function sliderRow(label,attr,min,max,step,value,fmt){
+  return '<div class="slider-row"><label>'+label+'</label>'+
+    '<input type="range" data-img="'+attr+'" aria-label="'+label+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">'+
+    '<output data-out="'+attr+'">'+fmt(value)+"</output></div>";
+}
+function pct(v){return Math.round(v*100)+"%";}
+function fontSelectHTML(attr,selected,includeSame){
+  var h='<select class="inline-field" data-img="'+attr+'" aria-label="フォントを選ぶ" style="flex:1;min-width:10rem">';
+  if(includeSame)h+='<option value="same-as-body"'+(selected==="same-as-body"?" selected":"")+'>本文と同じフォント</option>';
+  h+=IMAGE_FONTS.map(function(f){return '<option value="'+f.id+'"'+(selected===f.id?" selected":"")+">"+
+    esc(f.label)+"（"+esc(f.note)+"）</option>";}).join("");
+  if(localFonts.length)h+='<optgroup label="端末内フォント（自分のフォント）">'+
+    localFonts.map(function(f){var v="local:"+f.id;
+      return '<option value="'+v+'"'+(selected===v?" selected":"")+">"+esc(f.label)+"</option>";}).join("")+"</optgroup>";
+  return h+"</select>";
+}
+function fontControlsHTML(prefix,title){
+  var s=img.settings;
+  var isTitle=prefix==="title";
+  var fontId=isTitle?s.titleFontId:s.fontId;
+  var weight=isTitle?s.titleFontWeight:s.fontWeight;
+  var f=fontById(fontId==="same-as-body"?s.fontId:fontId);
+  var h='<div class="ctl"><h3>'+title+"</h3><div class='row'>"+
+    fontSelectHTML(isTitle?"titleFontId":"fontId",fontId,isTitle)+"</div>";
+  if(f.isLocal){
+    h+='<div class="row" style="margin-top:.4rem"><span class="small dim">足りない文字を補うフォント</span>'+
+      fontSelectHTML(isTitle?"titleFallbackFontId":"fallbackFontId",
+        isTitle?s.titleFallbackFontId:s.fallbackFontId,false)+"</div>";
+  }
+  h+=sliderRow("太さ",isTitle?"titleFontWeight":"fontWeight",100,900,50,weight||f.weight,
+      function(v){return String(v);})+
+    '<p class="font-note">スライダーで100〜900まで段階的に変えられるで。フォントによっては用意されてへん太さもある。その場合は近い太さで描かれるで。</p>'+
+    '<p class="font-note">フォントは読み込みに少し時間がかかることがあるで。プレビューが切り替わったら反映済みや。</p></div>';
+  return h;
+}
+function localFontControlsHTML(){
+  var h='<div class="ctl"><h3>端末内フォント（自分のフォント）</h3>'+
+    '<p class="font-note">端末にあるフォントファイル（ttf / otf / woff / woff2）を読み込める。'+
+    'ファイルはこの端末の中にだけ保存され、どこへも送られへん。JSONの控えには含まれる。</p>'+
+    '<div class="row"><label class="btn">フォントファイルを選ぶ'+
+    '<input type="file" id="local-font-file" accept=".ttf,.otf,.woff,.woff2,font/*" hidden aria-label="端末からフォントファイルを選ぶ"></label></div>';
+  localFonts.forEach(function(f){
+    h+='<div class="row" style="padding:.35rem 0;border-top:1px dashed var(--border)">'+
+      '<span class="grow">'+esc(f.label)+' <span class="tiny dim">'+esc(f.fileName)+" ・ "+formatBytes(f.size)+"</span></span>"+
+      '<button type="button" class="btn" data-img-act="use-local-font" data-id="'+f.id+'" aria-label="端末内フォント「'+esc(f.label)+'」を使う">本文に使う</button>'+
+      '<button type="button" class="btn" data-img-act="delete-local-font" data-id="'+f.id+'" aria-label="端末内フォント「'+esc(f.label)+'」を消す">消す</button></div>';
+  });
+  return h+"</div>";
+}
+function openImageDialog(opts){
+  var settings,freeChars;
+  if(opts.mode==="series"){
+    if(!state.settings.seriesImg[opts.series.id])
+      state.settings.seriesImg[opts.series.id]=defaultImageSettings();
+    settings=state.settings.seriesImg[opts.series.id];
+    freeChars=settings.freeChars;
+  }else{
+    settings=state.settings.single;
+    if(!state.settings.singleFree[opts.poem.id])state.settings.singleFree[opts.poem.id]={};
+    freeChars=state.settings.singleFree[opts.poem.id];
+  }
+  img={mode:opts.mode,poem:opts.poem||null,series:opts.series||null,settings:settings,
+    freeChars:freeChars,placed:[],base:40,freeEnabled:false,selectedKey:null,
+    view:{scale:1,tx:0,ty:0},bgImage:null,
+    customText:opts.poem?opts.poem.text:"",customKotobagaki:opts.poem?opts.poem.kotobagaki:"",
+    xText:"",pointers:new Map(),pinchDist:0,dragging:null,panning:null};
+  if(opts.mode==="series"){
+    var poems=seriesPoems(opts.series.id);
+    var known={};poems.forEach(function(p){known[p.id]=1;});
+    settings.orderIds=(settings.orderIds||[]).filter(function(id){return known[id];});
+    poems.forEach(function(p){if(settings.orderIds.indexOf(p.id)<0)settings.orderIds.push(p.id);});
+    settings.excludedIds=(settings.excludedIds||[]).filter(function(id){return known[id];});
+    img.xText=stripRuby(opts.series.title)+"\n"+poems.map(function(p){return stripRuby(p.text);}).join("\n");
+  }else{
+    img.xText=stripRuby(opts.poem.text);
+  }
+  renderImageDialog();
+}
+function imageEntries(){
+  var s=img.settings;
+  if(img.mode==="single"){
+    return[{poemId:img.poem.id,text:img.customText,kotobagaki:img.customKotobagaki,scale:1,layout:null}];
+  }
+  return s.orderIds.filter(function(id){return s.excludedIds.indexOf(id)<0;})
+    .map(function(id){var p=poemById(id);if(!p)return null;
+      return{poemId:p.id,text:p.text,kotobagaki:p.kotobagaki,
+        scale:s.poemScales[id]||1,layout:s.poemLayouts[id]||null};})
+    .filter(Boolean);
+}
+function imageTitleText(){
+  if(img.mode==="series")return img.series.title;
+  var s=img.poem.seriesId!=null?seriesById(img.poem.seriesId):null;
+  return s?s.title:"";
+}
+function currentSize(){return IMAGE_SIZES.find(function(x){return x.id===img.settings.sizeId;})||IMAGE_SIZES[1];}
+function redrawImage(){
+  var canvas=document.getElementById("img-canvas");if(!canvas||!img)return;
+  var ctx={mode:img.mode,entries:imageEntries(),titleText:imageTitleText(),
+    settings:img.settings,size:currentSize(),bgImage:img.bgImage};
+  img.ctx=ctx;
+  drawImage(canvas,ctx,img.freeChars,img.freeEnabled?img.selectedKey:null);
+  img.placed=ctx.placed;img.base=ctx.base;
+  ensureFontsLoaded(ctx).then(function(){
+    if(img&&document.getElementById("img-canvas")===canvas)
+      drawImage(canvas,ctx,img.freeChars,img.freeEnabled?img.selectedKey:null);
+    img.placed=ctx.placed;
+  });
+}
+function persistImageSettings(){save();}
+function renderImageDialog(){
+  var s=img.settings,size=currentSize();
+  var isSeries=img.mode==="series";
+  var title=isSeries?"連作を縦書き画像に":"縦書き画像";
+  var h='<div class="dialog" role="dialog" aria-modal="true" aria-label="'+(isSeries?"連作の縦書き画像ツール":"縦書き画像ツール")+'">'+
+    '<div class="dialog-inner"><div class="dialog-head"><b class="font-poem" style="letter-spacing:.15em">'+title+"</b>"+
+    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで</span><span class="grow"></span>'+
+    '<button type="button" class="iconbtn" aria-label="画像ツールを閉じる" id="img-close">✕</button></div>';
+  /* プレビュー */
+  var ratio=size.height/size.width;
+  h+='<div class="preview-sticky"><div class="preview-box'+(img.freeEnabled?" free":"")+'" id="preview-box" '+
+    'style="aspect-ratio:'+size.width+"/"+size.height+';width:min(100%,'+Math.round(48/ratio)+"vh)\">"+
+    '<canvas id="img-canvas" width="'+size.width+'" height="'+size.height+'" aria-label="'+
+    (isSeries?"連作の縦書き画像のプレビュー":"縦書き画像のプレビュー")+'"></canvas></div>';
+  /* プレビュー直下：ズーム＋自由配置＋（連作）タイトル/歌全体の調整 */
+  h+='<div class="row" style="margin-top:.45rem" role="group" aria-label="プレビューの拡大">'+
+    '<button type="button" class="btn" data-img-act="zoom-out" aria-label="プレビューを縮小する">−</button>'+
+    '<button type="button" class="btn" data-img-act="zoom-reset" aria-label="プレビューを等倍に戻す">'+
+    Math.round(img.view.scale*100)+"%</button>"+
+    '<button type="button" class="btn" data-img-act="zoom-in" aria-label="プレビューを拡大する">＋</button>'+
+    '<span class="tiny dim">二本指ピンチでも1〜5倍に拡大できる</span><span class="grow"></span>'+
+    '<button type="button" class="btn'+(img.freeEnabled?" primary":"")+'" data-img-act="free-toggle" aria-pressed="'+img.freeEnabled+
+    '" aria-label="'+(img.freeEnabled?"自由配置モードを終わる":"自由配置モードを始める")+'">'+
+    (img.freeEnabled?"自由配置を終わる":"自由配置（1文字ずつ動かす）")+"</button></div>";
+  if(img.freeEnabled)h+=freeBarHTML();
+  if(isSeries){
+    h+='<div class="freebar" aria-label="タイトルの大きさと位置"><b class="small">タイトルの大きさと位置</b>'+
+      sliderRow("タイトルの大きさ","titleScale",0.2,5,0.05,s.titleScale,pct)+
+      sliderRow("横のずれ","titleOffsetX",-30,30,0.5,s.titleOffsetX,function(v){return v.toFixed(1);})+
+      sliderRow("縦のずれ","titleOffsetY",-30,30,0.5,s.titleOffsetY,function(v){return v.toFixed(1);})+
+      '<div class="row"><button type="button" class="btn" data-img-act="title-reset" aria-label="タイトルの位置の微調整を戻す">タイトル調整を戻す</button></div></div>'+
+      '<div class="freebar" aria-label="歌全体の位置"><b class="small">歌全体の位置</b>'+
+      sliderRow("歌全体の縦のずれ","poemOffsetY",-30,30,0.5,s.poemOffsetY,function(v){return v.toFixed(1);})+
+      '<div class="row"><button type="button" class="btn" data-img-act="poem-offset-reset" aria-label="歌全体の位置のずれを戻す">歌全体のずれを戻す</button></div></div>';
+  }
+  h+="</div>"; /* preview-sticky */
+
+  if(!isSeries){
+    h+='<div class="ctl"><h3>画像に入れる歌・詞書</h3>'+
+      '<textarea id="img-custom-text" class="field font-poem" rows="2" aria-label="画像に入れる歌">'+esc(img.customText)+"</textarea>"+
+      '<textarea id="img-custom-kotobagaki" class="field font-poem" rows="2" style="margin-top:.4rem" placeholder="詞書（任意）" aria-label="画像に入れる詞書">'+esc(img.customKotobagaki)+"</textarea>"+
+      '<p class="font-note">ここでの変更は画像だけに効くで。元の歌は変わらへん。詞書は歌の右に、本文の0.68倍の大きさで添える。詞書を足しても歌は中央に来る。</p></div>';
+  }else{
+    h+=seriesPoemControlsHTML();
+  }
+  /* 並べ方・揃え */
+  h+='<div class="ctl"><h3>並べ方</h3><div class="row" role="group" aria-label="並べ方">'+
+    [["single","一列"],["columns","改行（句ごとに列分け）"]].map(function(o){
+      return '<button type="button" class="chip" aria-pressed="'+(s.layout===o[0])+'" aria-label="並べ方を'+o[1]+
+        'にする" data-img-act="layout" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div>"+
+    '<h3 style="margin-top:.9rem">歌の揃え方</h3><div class="row" role="group" aria-label="歌の揃え方">'+
+    [["left","左揃え"],["center","中央揃え"],["right","右揃え"]].map(function(o){
+      return '<button type="button" class="chip" aria-pressed="'+(s.align===o[0])+'" aria-label="歌の揃え方を'+o[1]+
+        'にする" data-img-act="align" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div></div>";
+  if(isSeries){
+    h+='<div class="ctl"><h3>タイトルの置き方</h3><div class="row">'+
+      '<button type="button" class="chip" aria-pressed="'+(s.titleLayout==="vertical")+'" aria-label="連作タイトルの置き方を縦書きにする" data-img-act="title-layout" data-v="vertical">右端に縦書き</button>'+
+      '<span class="small dim">横書きは下の位置から選ぶ（ルビは親文字の幅に均等に散らす）</span></div>'+
+      '<div class="grid3" style="margin-top:.5rem" role="group" aria-label="横書きタイトルの位置">'+
+      TITLE_POSITIONS.map(function(pos){
+        if(!pos)return '<span class="blank"></span>';
+        return '<button type="button" class="'+(s.titleLayout===pos.key?"on":"")+'" aria-pressed="'+(s.titleLayout===pos.key)+
+          '" aria-label="横書きタイトルの位置を'+pos.label+'にする" data-img-act="title-layout" data-v="'+pos.key+'">'+pos.label+"</button>";
+      }).join("")+"</div></div>";
+  }
+  /* 表示スイッチ */
+  h+='<div class="ctl"><h3>入れるもの</h3>'+
+    '<label class="checkline"><input type="checkbox" data-img-check="showTitle"'+(s.showTitle?" checked":"")+">"+
+    (isSeries?"連作タイトル":"連作名（入っている場合）")+"</label>"+
+    '<label class="checkline"><input type="checkbox" data-img-check="showKotobagaki"'+(s.showKotobagaki?" checked":"")+">詞書（各首の右に小さめの列で）</label>"+
+    '<label class="checkline"><input type="checkbox" data-img-check="showAuthor"'+(s.showAuthor?" checked":"")+">作者名</label>"+
+    '<div class="row"><input id="author-name" class="inline-field font-poem" placeholder="作者名" aria-label="作者名" value="'+esc(state.settings.authorName)+'">'+
+    '<span class="font-note">空白がデフォルト。名前は一首・連作で共通で、この端末に残る。画像の下部中央に入る。</span></div></div>';
+  /* フォント */
+  h+=fontControlsHTML("body",isSeries?"本文のフォント":"フォント");
+  if(isSeries)h+=fontControlsHTML("title","タイトルのフォント（詞書・作者名は本文フォント）");
+  h+=localFontControlsHTML();
+  /* 大きさ・変形・間隔 */
+  h+='<div class="ctl"><h3>文字の大きさ・変形・間隔</h3>'+
+    sliderRow("文字の大きさ","fontScale",0.4,2.5,0.05,s.fontScale,pct)+
+    '<p class="font-note">標準（100%）では、全部の首がはみ出さずに入る範囲で大きめに合わせるで。その大きさに倍率をかけるから、大きくしすぎると端の首が画像からはみ出して切れる。連作では100%前後が無難や。</p>'+
+    sliderRow("横の伸び","stretchX",0.5,2,0.05,s.stretchX,pct)+
+    '<p class="font-note">文字を横方向に引き伸ばして変形するで。右へ回すほど平たく広がる。作者名にも効く。</p>'+
+    sliderRow("縦の伸び","stretchY",0.5,2,0.05,s.stretchY,pct)+
+    '<p class="font-note">文字を縦方向に引き伸ばして変形するで。右へ回すほど字が縦長になって列が下へ伸びる。</p>'+
+    sliderRow("文字の間隔","charSpacing",0.5,2,0.05,s.charSpacing,pct)+
+    '<p class="font-note">一文字ずつの間隔やで。左で詰めて、右でゆったり空けられる。</p>'+
+    sliderRow(isSeries?"句と首の間隔":"句の間隔","phraseSpacing",0.3,3,0.1,s.phraseSpacing,pct)+
+    '<p class="font-note">'+(isSeries?"列と列の間と、首と首の切れ目の広さやで。首の切れ目は列の間より少し広めに空く。":"句の切れ目の空きの広さやで。")+"</p></div>";
+  /* 色 */
+  h+='<div class="ctl"><h3>投稿用デザイン</h3>'+
+    '<div class="row"><span class="small dim">背景色</span>'+
+    '<input type="color" id="bg-color" aria-label="背景色を自由に選ぶ" value="'+esc(state.settings.bgColor)+'">'+
+    '<span class="small" id="bg-color-label">'+esc(state.settings.bgColor)+'</span>'+
+    '<span class="font-note">デフォルトは白背景・黒文字。色は自由に選べる。</span></div>'+
+    '<div class="row" style="margin-top:.6rem"><span class="small dim">文字色</span>'+
+    TEXT_COLOR_CHOICES.map(function(c){
+      return '<button type="button" class="chip" aria-pressed="'+(state.settings.textColorId===c.id)+
+        '" aria-label="文字色を'+c.label+'にする" data-img-act="text-color" data-v="'+c.id+'">'+c.label+"</button>";}).join("")+"</div></div>";
+  /* 背景画像 */
+  h+='<div class="ctl"><h3>背景画像</h3><div class="row">'+
+    '<label class="btn">'+(img.bgImage?"背景画像を変える":"背景画像を選ぶ")+
+    '<input type="file" id="bg-image-file" accept="image/*" hidden aria-label="背景画像を選ぶ"></label>'+
+    (img.bgImage?'<span class="small">'+esc(img.bgImage.name)+'</span>'+
+      '<button type="button" class="btn" data-img-act="bg-image-clear">外す</button>':"")+"</div>";
+  if(img.bgImage){
+    h+='<div class="row" style="margin-top:.5rem"><span class="small dim">入れ方</span>'+
+      [["cover","全面に敷く"],["contain","全体を収める"]].map(function(o){
+        return '<button type="button" class="chip" aria-pressed="'+(s.bgFit===o[0])+'" aria-label="背景画像の入れ方を'+o[1]+
+          'にする" data-img-act="bg-fit" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div>"+
+      sliderRow("濃さ","bgOpacity",0.05,1,0.05,s.bgOpacity,pct)+
+      '<p class="font-note">薄くすると下の背景色が透けて、文字が読みやすくなるで。</p>'+
+      sliderRow("横の位置","bgPosX",0,100,1,s.bgPosX,function(v){return Math.round(v)+"%";})+
+      sliderRow("縦の位置","bgPosY",0,100,1,s.bgPosY,function(v){return Math.round(v)+"%";});
+  }
+  h+="</div>";
+  /* 白枠 */
+  h+='<div class="ctl"><h3>白枠</h3>'+
+    '<label class="checkline"><input type="checkbox" data-img-check="frameEnabled"'+(s.frameEnabled?" checked":"")+">枠を入れる</label>";
+  if(s.frameEnabled){
+    h+=sliderRow("枠の横位置","frameX",20,80,1,s.frameX,function(v){return Math.round(v)+"%";})+
+      sliderRow("枠の縦位置","frameY",20,80,1,s.frameY,function(v){return Math.round(v)+"%";})+
+      sliderRow("枠の幅","frameWidthPct",18,80,1,s.frameWidthPct,function(v){return Math.round(v)+"%";})+
+      '<p class="font-note">位置は枠の中心の場所で、50%で画像の真ん中に来る。枠の高さは歌の長さと文字の大きさに合わせて自動で決まるで。枠の色は文字色に連動する。</p>';
+  }
+  h+="</div>";
+  /* 画像サイズ */
+  h+='<div class="ctl"><h3>画像の大きさ</h3><div class="row" role="group" aria-label="画像の大きさ">'+
+    IMAGE_SIZES.map(function(z){
+      return '<button type="button" class="chip" aria-pressed="'+(s.sizeId===z.id)+'" aria-label="大きさを'+z.label+" "+z.sub+
+        'にする" data-img-act="size" data-v="'+z.id+'">'+z.label+' <span class="tiny">'+z.sub+"</span></button>";}).join("")+"</div>"+
+    '<p class="font-note">正方形はXやInstagramの投稿、ストーリーは縦全画面向けやで。'+
+    (isSeries?"首数が多い連作は、ストーリーだと文字を大きく保ちやすいで。":"")+"</p></div>";
+  /* 書き出し・共有 */
+  h+='<div class="ctl"><h3>書き出し・共有</h3>'+
+    '<p class="font-note">PNGで書き出すで。押すと画像が出るから、長押し（PCは右クリック）で保存してな。</p>'+
+    '<div class="row"><button type="button" class="btn primary" data-img-act="export-png">PNGを書き出す</button>'+
+    '<button type="button" class="btn" data-img-act="download-png">PNGをダウンロード</button></div>'+
+    '<section aria-label="Xに共有" style="margin-top:1rem;border:1px solid var(--border);border-radius:1rem;padding:1rem;background:var(--surface)">'+
+    '<h3 style="margin-top:0;font-size:.9rem">Xに投稿</h3>'+
+    '<textarea id="x-text" class="field" rows="4" aria-label="Xの投稿文">'+esc(img.xText)+"</textarea>"+
+    '<p class="tiny dim" id="x-count"></p>'+
+    '<div class="row"><button type="button" class="btn primary" data-img-act="x-share-image" aria-label="画像と投稿文を共有する。共有シートでXを選ぶ">画像と投稿文を共有（Xを選ぶ）</button>'+
+    '<button type="button" class="btn" data-img-act="x-intent" aria-label="Xの投稿画面を本文入りで開く">Xの投稿画面を開く</button></div>'+
+    '<p class="font-note">共有シートが使える端末では画像ごと渡せる。投稿画面だけ開く場合は、書き出したPNGを添付してな。</p></section></div>';
+  h+="</div></div>";
+  document.getElementById("overlay").innerHTML=h;
+  bindImageDialog();
+  applyView();
+  redrawImage();
+  updateXCount();
+}
+function seriesPoemControlsHTML(){
+  var s=img.settings;
+  var h='<div class="ctl"><h3>画像に入れる歌・並び順</h3>';
+  if(!s.orderIds.length)h+='<p class="small dim">まだ歌が入ってない。先に連作へ歌を入れてな。</p>';
+  s.orderIds.forEach(function(id,i){
+    var p=poemById(id);if(!p)return;
+    var included=s.excludedIds.indexOf(id)<0;
+    var scale=s.poemScales[id]||1,layout=s.poemLayouts[id]||"";
+    h+='<div class="per-poem"><div class="row">'+
+      '<label class="checkline" style="padding:0"><input type="checkbox" data-series-include="'+id+'" aria-label="「'+
+        esc(stripRuby(p.text).slice(0,30))+'」を画像に入れる"'+(included?" checked":"")+"></label>"+
+      '<span class="badge">'+(i+1)+"首目</span>"+
+      '<span class="font-poem grow" style="min-width:8rem">'+rubyHTML(p.text)+"</span>"+
+      '<button type="button" class="iconbtn" aria-label="「'+esc(stripRuby(p.text).slice(0,20))+'」を前へ（右へ）移す" data-img-act="order-move" data-id="'+id+'" data-dir="-1"'+(i===0?" disabled":"")+'>↑</button>'+
+      '<button type="button" class="iconbtn" aria-label="「'+esc(stripRuby(p.text).slice(0,20))+'」を後へ（左へ）移す" data-img-act="order-move" data-id="'+id+'" data-dir="1"'+(i===s.orderIds.length-1?" disabled":"")+'>↓</button></div>';
+    if(included){
+      h+='<div class="slider-row"><label>'+(i+1)+'首目の大きさ</label>'+
+        '<input type="range" data-poem-scale="'+id+'" aria-label="'+(i+1)+'首目の大きさ" min="0.5" max="2" step="0.05" value="'+scale+'">'+
+        '<output data-poem-scale-out="'+id+'">'+pct(scale)+"</output>"+
+        '<button type="button" class="btn" data-img-act="poem-scale-reset" data-id="'+id+'" aria-label="'+(i+1)+'首目の大きさを標準に戻す">標準</button></div>'+
+        '<div class="row"><span class="small dim">並べ方</span>'+
+        [["","全体に合わせる"],["single","一列"],["columns","改行"]].map(function(o){
+          return '<button type="button" class="chip" aria-pressed="'+(layout===o[0])+'" aria-label="'+(i+1)+
+            '首目の並べ方を'+o[1]+'にする" data-img-act="poem-layout" data-id="'+id+'" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div>";
+    }
+    h+="</div>";
+  });
+  var includedCount=s.orderIds.filter(function(id){return s.excludedIds.indexOf(id)<0;}).length;
+  if(s.orderIds.length&&!includedCount)
+    h+='<p class="small" style="color:var(--accent)">画像に入れる歌が選ばれてない。上のリストで1首以上チェックしてな。</p>';
+  h+='<div class="row" style="margin-top:.6rem">'+
+    '<button type="button" class="btn" data-img-act="poem-layouts-reset" aria-label="一首ごとの並べ方を全部全体に合わせる">並べ方を全部全体に合わせる</button>'+
+    '<button type="button" class="btn" data-img-act="poem-scales-reset" aria-label="一首ごとの大きさを全部標準に戻す">大きさを全部標準に戻す</button></div>'+
+    '<p class="font-note">一首ごとの大きさは50〜200%。並べ方は一首だけ上書きできる（「全体に合わせる」で戻る）。設定は連作ごとにこの端末に残る。</p></div>';
+  return h;
+}
+function freeBarHTML(){
+  var sel=img.placed.find(function(pc){return pc.key===img.selectedKey;});
+  if(!sel){
+    return '<div class="freebar" aria-label="自由配置"><b class="small">自由配置</b>'+
+      '<p class="font-note" style="margin:.3rem 0">動かしたい文字をタップして選んでな。歌・詞書・タイトル・ルビのどれでも1文字ずつドラッグできる。ルビは親文字についてくる。何もない所をドラッグするとプレビューを動かせる。</p>'+
+      '<div class="row"><button type="button" class="btn" data-img-act="free-reset-all">配置を全部もとに戻す</button></div></div>';
+  }
+  var f=img.freeChars[sel.key]||{dx:0,dy:0,scale:1,rotation:0};
+  var kindLabel={poem:"歌",kotobagaki:"詞書",title:"タイトル",ruby:"ルビ"}[sel.kind]||sel.kind;
+  return '<div class="freebar" aria-label="選んだ文字の調整"><div class="row">'+
+    '<b class="small">選んだ文字「'+esc(sel.ch)+"」（"+kindLabel+"）</b><span class='grow'></span>"+
+    '<button type="button" class="iconbtn" data-img-act="free-prev" aria-label="前の文字を選ぶ">←</button>'+
+    '<button type="button" class="iconbtn" data-img-act="free-next" aria-label="次の文字を選ぶ">→</button>'+
+    '<button type="button" class="btn" data-img-act="free-reset-char" aria-label="選んだ文字「'+esc(sel.ch)+'」をもとの配置に戻す">もとに戻す</button>'+
+    '<button type="button" class="iconbtn" data-img-act="free-deselect" aria-label="文字の選択を外す">✕</button></div>'+
+    '<div class="slider-row"><label>大きさ</label><input type="range" data-free="scale" aria-label="選んだ文字の大きさ" min="0.3" max="3" step="0.05" value="'+(f.scale||1)+'">'+
+    '<output data-free-out="scale">'+pct(f.scale||1)+'</output>'+
+    '<button type="button" class="btn" data-img-act="free-scale-reset" aria-label="選んだ文字の大きさを標準に戻す">標準</button></div>'+
+    '<div class="slider-row"><label>回転</label><input type="range" data-free="rotation" aria-label="選んだ文字の回転" min="-180" max="180" step="1" value="'+(f.rotation||0)+'">'+
+    '<output data-free-out="rotation">'+Math.round(f.rotation||0)+'°</output>'+
+    '<button type="button" class="btn" data-img-act="free-rot-left" aria-label="選んだ文字を左へ15度回す">↺15°</button>'+
+    '<button type="button" class="btn" data-img-act="free-rot-right" aria-label="選んだ文字を右へ15度回す">↻15°</button>'+
+    '<button type="button" class="btn" data-img-act="free-rot-reset" aria-label="選んだ文字の回転を0度に戻す">0°</button></div>'+
+    '<div class="row"><span class="small dim">少しずらす</span>'+
+    '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="-4" data-dy="0" aria-label="選んだ文字を少し左へずらす">←</button>'+
+    '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="0" data-dy="-4" aria-label="選んだ文字を少し上へずらす">↑</button>'+
+    '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="0" data-dy="4" aria-label="選んだ文字を少し下へずらす">↓</button>'+
+    '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="4" data-dy="0" aria-label="選んだ文字を少し右へずらす">→</button>'+
+    '<span class="grow"></span><button type="button" class="btn" data-img-act="free-reset-all">配置を全部もとに戻す</button></div></div>';
+}
+function applyView(){
+  var canvas=document.getElementById("img-canvas");if(!canvas||!img)return;
+  canvas.style.transform="translate("+img.view.tx+"px,"+img.view.ty+"px) scale("+img.view.scale+")";
+}
+function clampView(){
+  var box=document.getElementById("preview-box");if(!box)return;
+  var w=box.clientWidth,h=box.clientHeight;
+  img.view.scale=Math.min(5,Math.max(1,img.view.scale));
+  img.view.tx=Math.min(0,Math.max(w-w*img.view.scale,img.view.tx));
+  img.view.ty=Math.min(0,Math.max(h-h*img.view.scale,img.view.ty));
+}
+function xWeightedLength(text){
+  var len=0;Array.from(text).forEach(function(ch){
+    len+=/[\u0000-\u00FF]/.test(ch)?1:2;});return len;
+}
+function updateXCount(){
+  var el=document.getElementById("x-text"),out=document.getElementById("x-count");
+  if(el&&out)out.textContent="投稿文の長さ："+xWeightedLength(el.value)+" / 280（全角は2で数える目安）";
+}
+function canvasBlob(){
+  return new Promise(function(res){
+    redrawImage();
+    var canvas=document.getElementById("img-canvas");
+    ensureFontsLoaded(img.ctx).then(function(){
+      drawImage(canvas,img.ctx,img.freeChars,null);
+      canvas.toBlob(function(b){res(b);redrawImage();},"image/png");
+    });
+  });
+}
+function imageFilename(){
+  var base=img.mode==="series"?stripRuby(img.series.title):stripRuby(img.customText).slice(0,12);
+  return "tanka-"+(base||"image")+"-"+fileDate()+".png";
+}
+function bindImageDialog(){
+  var ov=document.getElementById("overlay"),s=img.settings;
+  document.getElementById("img-close").onclick=function(){
+    persistImageSettings();ov.innerHTML="";img=null;render();};
+  /* スライダー・セレクト */
+  ov.querySelectorAll("[data-img]").forEach(function(el){
+    var key=el.getAttribute("data-img");
+    el.addEventListener("input",function(){
+      var v=el.type==="range"?Number(el.value):el.value;
+      s[key]=v;
+      var out=ov.querySelector('[data-out="'+key+'"]');
+      if(out)out.textContent=(key==="fontWeight"||key==="titleFontWeight")?String(v):
+        (key==="bgPosX"||key==="bgPosY"||key.indexOf("frame")===0)?Math.round(v)+"%":
+        (key.indexOf("Offset")>=0||key==="poemOffsetY")?Number(v).toFixed(1):pct(v);
+      persistImageSettings();redrawImage();
+    });
+    el.addEventListener("change",function(){
+      if(el.tagName==="SELECT"){s[key]=el.value;persistImageSettings();renderImageDialog();}
+    });
+  });
+  ov.querySelectorAll("[data-img-check]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      s[cb.getAttribute("data-img-check")]=cb.checked;persistImageSettings();renderImageDialog();});});
+  ov.querySelectorAll("[data-series-include]").forEach(function(cb){
+    cb.addEventListener("change",function(){
+      var id=Number(cb.getAttribute("data-series-include"));
+      if(cb.checked)s.excludedIds=s.excludedIds.filter(function(x){return x!==id;});
+      else if(s.excludedIds.indexOf(id)<0)s.excludedIds.push(id);
+      persistImageSettings();renderImageDialog();});});
+  ov.querySelectorAll("[data-poem-scale]").forEach(function(el){
+    el.addEventListener("input",function(){
+      var id=el.getAttribute("data-poem-scale");
+      s.poemScales[id]=Number(el.value);
+      var out=ov.querySelector('[data-poem-scale-out="'+id+'"]');
+      if(out)out.textContent=pct(Number(el.value));
+      persistImageSettings();redrawImage();});});
+  var author=document.getElementById("author-name");
+  if(author)author.addEventListener("input",function(){
+    state.settings.authorName=author.value;save();redrawImage();});
+  var bgc=document.getElementById("bg-color");
+  if(bgc)bgc.addEventListener("input",function(){
+    state.settings.bgColor=bgc.value;save();
+    var lab=document.getElementById("bg-color-label");if(lab)lab.textContent=bgc.value;
+    redrawImage();});
+  var ct=document.getElementById("img-custom-text");
+  if(ct)ct.addEventListener("input",function(){img.customText=ct.value;redrawImage();});
+  var ck=document.getElementById("img-custom-kotobagaki");
+  if(ck)ck.addEventListener("input",function(){img.customKotobagaki=ck.value;redrawImage();});
+  var xt=document.getElementById("x-text");
+  if(xt)xt.addEventListener("input",function(){img.xText=xt.value;updateXCount();});
+  var lff=document.getElementById("local-font-file");
+  if(lff)lff.addEventListener("change",function(){
+    if(!lff.files||!lff.files[0])return;
+    addLocalFontFile(lff.files[0]).then(function(rec){
+      if(rec){s.fontId="local:"+rec.id;persistImageSettings();
+        notice("端末内フォント「"+rec.label+"」を読み込んで本文に設定したで。");}
+      renderImageDialog();});});
+  var bgf=document.getElementById("bg-image-file");
+  if(bgf)bgf.addEventListener("change",function(){
+    if(!bgf.files||!bgf.files[0])return;
+    var file=bgf.files[0],url=URL.createObjectURL(file),im=new Image();
+    im.onload=function(){img.bgImage={img:im,name:file.name};renderImageDialog();};
+    im.src=url;});
+  /* 自由配置バー */
+  ov.querySelectorAll("[data-free]").forEach(function(el){
+    el.addEventListener("input",function(){
+      var key=img.selectedKey;if(!key)return;
+      if(!img.freeChars[key])img.freeChars[key]={dx:0,dy:0,scale:1,rotation:0};
+      img.freeChars[key][el.getAttribute("data-free")]=Number(el.value);
+      var out=ov.querySelector('[data-free-out="'+el.getAttribute("data-free")+'"]');
+      if(out)out.textContent=el.getAttribute("data-free")==="scale"?
+        pct(Number(el.value)):Math.round(Number(el.value))+"°";
+      persistImageSettings();redrawImage();});});
+  ov.querySelectorAll("[data-img-act]").forEach(function(btn){
+    btn.addEventListener("click",function(){imageAction(btn.getAttribute("data-img-act"),btn);});});
+  bindPreviewGestures();
+}
+function imageAction(act,btn){
+  var s=img.settings,id=btn.getAttribute("data-id"),v=btn.getAttribute("data-v");
+  function rerender(){persistImageSettings();renderImageDialog();}
+  switch(act){
+    case "layout":s.layout=v;rerender();break;
+    case "align":s.align=v;rerender();break;
+    case "size":s.sizeId=v;img.view={scale:1,tx:0,ty:0};rerender();break;
+    case "title-layout":s.titleLayout=v;rerender();break;
+    case "text-color":state.settings.textColorId=v;save();rerender();break;
+    case "bg-fit":s.bgFit=v;rerender();break;
+    case "bg-image-clear":img.bgImage=null;rerender();break;
+    case "order-move":{var idx=s.orderIds.indexOf(Number(id)),j=idx+Number(btn.getAttribute("data-dir"));
+      if(idx<0||j<0||j>=s.orderIds.length)break;
+      var t=s.orderIds[idx];s.orderIds[idx]=s.orderIds[j];s.orderIds[j]=t;rerender();break;}
+    case "poem-layout":{if(v)s.poemLayouts[id]=v;else delete s.poemLayouts[id];rerender();break;}
+    case "poem-scale-reset":delete s.poemScales[id];rerender();break;
+    case "poem-layouts-reset":s.poemLayouts={};rerender();break;
+    case "poem-scales-reset":s.poemScales={};rerender();break;
+    case "title-reset":s.titleScale=1;s.titleOffsetX=0;s.titleOffsetY=0;rerender();break;
+    case "poem-offset-reset":s.poemOffsetY=0;rerender();break;
+    case "use-local-font":s.fontId="local:"+id;rerender();break;
+    case "delete-local-font":
+      deleteLocalFont(id).then(function(){
+        if(s.fontId==="local:"+id)s.fontId="shippori";
+        if(s.titleFontId==="local:"+id)s.titleFontId="same-as-body";
+        notice("端末内フォントを消したで。");rerender();});break;
+    case "zoom-in":img.view.scale=Math.min(5,img.view.scale*1.25);clampView();applyView();rerenderZoomLabel();break;
+    case "zoom-out":img.view.scale=Math.max(1,img.view.scale/1.25);clampView();applyView();rerenderZoomLabel();break;
+    case "zoom-reset":img.view={scale:1,tx:0,ty:0};applyView();rerenderZoomLabel();break;
+    case "free-toggle":img.freeEnabled=!img.freeEnabled;
+      if(!img.freeEnabled)img.selectedKey=null;rerender();break;
+    case "free-deselect":img.selectedKey=null;rerender();break;
+    case "free-prev":case "free-next":{
+      if(!img.placed.length)break;
+      var i=img.placed.findIndex(function(pc){return pc.key===img.selectedKey;});
+      i=(i+(act==="free-next"?1:-1)+img.placed.length)%img.placed.length;
+      img.selectedKey=img.placed[i].key;rerender();break;}
+    case "free-reset-char":delete img.freeChars[img.selectedKey];rerender();break;
+    case "free-reset-all":Object.keys(img.freeChars).forEach(function(k){delete img.freeChars[k];});
+      img.selectedKey=null;rerender();break;
+    case "free-scale-reset":if(img.freeChars[img.selectedKey])img.freeChars[img.selectedKey].scale=1;rerender();break;
+    case "free-rot-left":case "free-rot-right":case "free-rot-reset":{
+      var k=img.selectedKey;if(!k)break;
+      if(!img.freeChars[k])img.freeChars[k]={dx:0,dy:0,scale:1,rotation:0};
+      img.freeChars[k].rotation=act==="free-rot-reset"?0:
+        Math.max(-180,Math.min(180,(img.freeChars[k].rotation||0)+(act==="free-rot-right"?15:-15)));
+      rerender();break;}
+    case "free-nudge":{var k2=img.selectedKey;if(!k2)break;
+      if(!img.freeChars[k2])img.freeChars[k2]={dx:0,dy:0,scale:1,rotation:0};
+      img.freeChars[k2].dx=(img.freeChars[k2].dx||0)+Number(btn.getAttribute("data-dx"));
+      img.freeChars[k2].dy=(img.freeChars[k2].dy||0)+Number(btn.getAttribute("data-dy"));
+      persistImageSettings();redrawImage();break;}
+    case "export-png":canvasBlob().then(function(b){
+      var url=URL.createObjectURL(b);
+      var ov=document.getElementById("overlay");
+      var save=document.createElement("div");
+      save.className="saveview";save.setAttribute("role","dialog");
+      save.setAttribute("aria-label",img.mode==="series"?"保存する連作の画像":"保存する画像");
+      save.innerHTML='<div class="row" style="max-width:48rem;margin:0 auto .8rem">'+
+        '<span style="color:#fff" class="small">この画像を保存してな（長押し／右クリック）</span><span class="grow"></span>'+
+        '<button type="button" class="btn" id="save-close" aria-label="保存用ビューを閉じる">✕ 閉じる</button></div>'+
+        '<img src="'+url+'" alt="書き出した縦書き画像">';
+      ov.appendChild(save);
+      save.querySelector("#save-close").onclick=function(){save.remove();URL.revokeObjectURL(url);};
+    });break;
+    case "download-png":canvasBlob().then(function(b){downloadBlob(b,imageFilename());});break;
+    case "x-share-image":canvasBlob().then(function(b){
+      var file=new File([b],imageFilename(),{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file],text:img.xText}).catch(function(){});
+      }else{
+        downloadBlob(b,imageFilename());
+        window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(img.xText),"_blank");
+        notice("画像をダウンロードしたで。Xの投稿画面で添付してな。");
+      }});break;
+    case "x-intent":
+      window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(img.xText),"_blank");break;
+  }
+}
+function rerenderZoomLabel(){
+  document.querySelectorAll('[data-img-act="zoom-reset"]').forEach(function(b){
+    b.textContent=Math.round(img.view.scale*100)+"%";});
+}
+/* プレビューのジェスチャ：自由配置ドラッグ／パン／ピンチ拡大1〜5倍 */
+function bindPreviewGestures(){
+  var box=document.getElementById("preview-box"),canvas=document.getElementById("img-canvas");
+  if(!box||!canvas)return;
+  function toCanvas(e){
+    var r=canvas.getBoundingClientRect(),size=currentSize();
+    return{x:(e.clientX-r.left)/r.width*size.width,y:(e.clientY-r.top)/r.height*size.height,
+      scaleX:size.width/r.width,scaleY:size.height/r.height};
+  }
+  box.addEventListener("pointerdown",function(e){
+    box.setPointerCapture(e.pointerId);
+    img.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(img.pointers.size===2){
+      var pts=Array.from(img.pointers.values());
+      img.pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      img.pinchScale=img.view.scale;img.dragging=null;img.panning=null;return;
+    }
+    if(img.freeEnabled){
+      var pos=toCanvas(e),best=null,bestD=1e18;
+      img.placed.forEach(function(pc){
+        var d=Math.hypot((pc.drawX||pc.x)-pos.x,(pc.drawY||pc.y)-pos.y);
+        var thresh=Math.max(pc.drawSize||pc.size,44*pos.scaleX)*0.85;
+        if(d<thresh&&d<bestD){best=pc;bestD=d;}
+      });
+      if(best){
+        img.selectedKey=best.key;
+        if(!img.freeChars[best.key])img.freeChars[best.key]={dx:0,dy:0,scale:1,rotation:0};
+        img.dragging={key:best.key,startX:e.clientX,startY:e.clientY,
+          origDx:img.freeChars[best.key].dx||0,origDy:img.freeChars[best.key].dy||0,moved:false};
+        redrawImage();refreshFreeBar();
+        return;
+      }
+      img.selectedKey=null;redrawImage();refreshFreeBar();
+    }
+    img.panning={startX:e.clientX,startY:e.clientY,origTx:img.view.tx,origTy:img.view.ty};
+  });
+  box.addEventListener("pointermove",function(e){
+    if(!img.pointers.has(e.pointerId))return;
+    img.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(img.pointers.size===2&&img.pinchDist>0){
+      var pts=Array.from(img.pointers.values());
+      var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      img.view.scale=Math.min(5,Math.max(1,img.pinchScale*d/img.pinchDist));
+      clampView();applyView();rerenderZoomLabel();return;
+    }
+    if(img.dragging){
+      var pos=toCanvas(e);
+      var f=img.freeChars[img.dragging.key];
+      f.dx=img.dragging.origDx+(e.clientX-img.dragging.startX)*pos.scaleX;
+      f.dy=img.dragging.origDy+(e.clientY-img.dragging.startY)*pos.scaleY;
+      img.dragging.moved=true;redrawImage();return;
+    }
+    if(img.panning&&img.view.scale>1){
+      img.view.tx=img.panning.origTx+(e.clientX-img.panning.startX);
+      img.view.ty=img.panning.origTy+(e.clientY-img.panning.startY);
+      clampView();applyView();
+    }
+  });
+  function endPointer(e){
+    img.pointers.delete(e.pointerId);
+    if(img.dragging){persistImageSettings();img.dragging=null;}
+    img.panning=null;
+    if(img.pointers.size<2)img.pinchDist=0;
+  }
+  box.addEventListener("pointerup",endPointer);
+  box.addEventListener("pointercancel",endPointer);
+}
+function refreshFreeBar(){
+  /* 自由配置バーの中身だけ差し替える（プレビューを再生成しない） */
+  var bars=document.querySelectorAll(".preview-sticky .freebar");
+  if(bars.length&&img.freeEnabled){
+    var tmp=document.createElement("div");tmp.innerHTML=freeBarHTML();
+    bars[0].replaceWith(tmp.firstChild);
+    var newBar=document.querySelector(".preview-sticky .freebar");
+    newBar.querySelectorAll("[data-img-act]").forEach(function(btn){
+      btn.onclick=function(){imageAction(btn.getAttribute("data-img-act"),btn);};});
+    newBar.querySelectorAll("[data-free]").forEach(function(el){
+      el.addEventListener("input",function(){
+        var key=img.selectedKey;if(!key)return;
+        if(!img.freeChars[key])img.freeChars[key]={dx:0,dy:0,scale:1,rotation:0};
+        img.freeChars[key][el.getAttribute("data-free")]=Number(el.value);
+        persistImageSettings();redrawImage();});});
+  }
+}
+
+/* ---------- 起動 ---------- */
+loadState();
+render();
+refreshLocalFonts().then(function(){if(img)renderImageDialog();});
+</script>
+</body>
+</html>
