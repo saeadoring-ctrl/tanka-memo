@@ -88,7 +88,7 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "2026-12-16 句読点・右上版";
+var APP_VERSION = "2026-12-16 、点の形版";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -1242,7 +1242,19 @@ function drawVerticalPunct(g,ch,size,weight,ink){
       g.lineWidth=Math.max(1,size*0.048*wScale);
       g.arc(cx,cy,size*0.13,0,Math.PI*2);g.stroke();
     }
-  }else{ /* 、，：頭が右上、尾が左下へ流れる雫形 */
+  }else if(ch==="、"){
+    /* 、はコンマと逆向き：左上が尖り、右下が丸く膨らむ丶のような点。
+       頭が右上・尾が左下の形にするとコンマに見えてしまう（実機で確認）。 */
+    var k=Math.max(0.9,Math.min(1.12,0.85+((weight||500)/500)*0.15));
+    function qx(dx){return cx+size*dx*k;}
+    function qy(dy){return cy+size*dy*k;}
+    g.beginPath();
+    g.moveTo(qx(-0.13),qy(-0.13));
+    g.bezierCurveTo(qx(-0.02),qy(-0.12),qx(0.07),qy(-0.05),qx(0.10),qy(0.03));
+    g.bezierCurveTo(qx(0.12),qy(0.10),qx(0.06),qy(0.15),qx(-0.02),qy(0.13));
+    g.bezierCurveTo(qx(-0.01),qy(0.04),qx(-0.05),qy(-0.04),qx(-0.13),qy(-0.13));
+    g.closePath();g.fill();
+  }else{ /* ，：全角コンマは頭が右上、尾が左下へ流れる雫形のまま */
     function px(dx){return cx+size*dx;}
     function py(dy){return cy+size*dy;}
     g.beginPath();
