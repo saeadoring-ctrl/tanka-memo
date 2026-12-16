@@ -1072,14 +1072,16 @@ function computeLayout(ctx){
       var poemW=0;b.pCols.forEach(function(){poemW+=(colWidthEm(b.scale)+0.34*s.phraseSpacing*b.scale)*base;});
       cursorX=alignCx+poemW/2;
       if(b.kCols.length){
-        var kx=cursorX;
+        /* 縦書きなので詞書の最初の列が一番右、続きはその左へ並べる */
+        var kStep=(colWidthEm(b.scale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.scale)*base;
+        var kx=cursorX+0.35*base+(b.kCols.length-1)*kStep;
         b.kCols.forEach(function(col){
-          var cx=kx+0.35*base+colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
+          var cx=kx+colWidthEm(b.scale*KOTOBAGAKI_RATIO)*base/2;
           var hgt=columnUnits(col,s.charSpacing,s.phraseSpacing)*kSize*s.stretchY;
           placeColumn(col,cx,centerY-hgt/2,kSize,"kotobagaki",b.entry.poemId);
-          kx+=(colWidthEm(b.scale*KOTOBAGAKI_RATIO)+0.28*s.phraseSpacing*b.scale)*base;
+          kx-=kStep;
         });
-        poemRight=Math.max(poemRight,kx);
+        poemRight=Math.max(poemRight,cursorX+b.kCols.length*kStep);
       }
     }else{
       b.kCols.forEach(function(col){
