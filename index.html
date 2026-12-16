@@ -88,6 +88,7 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
+var APP_VERSION = "2026-12-16 句読点・右上版";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -335,7 +336,7 @@ function render(){
   var st=state.settings;
   var h="";
   h+='<div class="row"><p class="font-poem small dim" style="letter-spacing:.2em;margin:0">'+
-    state.poems.length+"首 ・ 制作中"+draft+" ・ お気に入り"+fav+"</p>"+
+    state.poems.length+"首 ・ 制作中"+draft+" ・ お気に入り"+fav+" ・ 版："+APP_VERSION+"</p>"+
     '<div class="row" style="margin-left:auto" role="group" aria-label="文字の大きさ"><span class="tiny dim">文字</span>'+
     TEXT_SCALES.map(function(s){return '<button type="button" class="chip" style="padding:.2rem .55rem;font-size:'+
       (Math.round(12*s.value)+2)+'px" aria-label="文字の大きさを'+s.label+'にする" aria-pressed="'+(st.textScale===s.value)+
@@ -1223,6 +1224,37 @@ function computeLayout(ctx){
 }
 
 /* ---------- 縦書き画像：描画 ---------- */
+/* 縦書きの、。はフォントの字形を使わず自前で描く。
+   横書き字形のインクは左下にあり、measureText の実測で右上へ移す方法は
+   iOS Safari で実測値の基準がずれてほとんど効かなかった（実機で2回確認）。
+   自前描画ならフォントやブラウザによらず、必ず字枠の右上（中心から
+   右へ0.30em・上へ0.30em）に収まる。原点は字枠の中心。 */
+function drawVerticalPunct(g,ch,size,weight,ink){
+  var cx=size*0.30,cy=-size*0.30;
+  g.save();
+  g.fillStyle=ink;g.strokeStyle=ink;
+  if(ch==="。"||ch==="．"){
+    g.beginPath();
+    if(ch==="．"){
+      g.arc(cx,cy,size*0.07,0,Math.PI*2);g.fill();
+    }else{
+      var wScale=Math.max(0.75,Math.min(1.5,(weight||500)/500));
+      g.lineWidth=Math.max(1,size*0.048*wScale);
+      g.arc(cx,cy,size*0.13,0,Math.PI*2);g.stroke();
+    }
+  }else{ /* 、，：頭が右上、尾が左下へ流れる雫形 */
+    function px(dx){return cx+size*dx;}
+    function py(dy){return cy+size*dy;}
+    g.beginPath();
+    g.moveTo(px(-0.10),py(0.16));
+    g.bezierCurveTo(px(-0.09),py(0.04),px(-0.07),py(-0.06),px(-0.01),py(-0.12));
+    g.bezierCurveTo(px(0.05),py(-0.16),px(0.11),py(-0.11),px(0.10),py(-0.03));
+    g.bezierCurveTo(px(0.09),py(0.05),px(0.03),py(0.10),px(-0.03),py(0.11));
+    g.bezierCurveTo(px(-0.06),py(0.12),px(-0.09),py(0.14),px(-0.10),py(0.16));
+    g.closePath();g.fill();
+  }
+  g.restore();
+}
 function drawImage(canvas,ctx,freeChars,selectedKey){
   var s=ctx.settings,W=ctx.size.width,H=ctx.size.height;
   if(canvas.width!==W)canvas.width=W;
@@ -1268,28 +1300,8 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     g.font=font.weight+" "+size+"px "+font.family;
     var ox=0,oy=0;
     if(!pc.horizontal&&TOP_RIGHT_PUNCT[pc.ch]){
-      /* 縦書きの、。は字面の右上に収める。横書き字形のインクは左下にあるので、
-         実際のインク範囲を測って右上へ移す。textAlign:center / textBaseline:middle の
-         まま測ると、ブラウザ（iOS Safari等）によって actualBoundingBox の基準が
-         ずれ、ほとんど動かないことがある。そこで測る時も描く時も
-         left / alphabetic に揃え、インク中心がスロット中心から
-         右へ0.3em・上へ0.3emの位置に来るよう原点を逆算する。 */
-      g.textAlign="left";g.textBaseline="alphabetic";
-      /* 測れない場合の既定値：左下にあるインク中心（原点・ベースライン基準） */
-      var inkCx=size*0.18,inkCy=-size*0.12;
-      var m=g.measureText(pc.ch);
-      if(m&&isFinite(m.actualBoundingBoxLeft)&&isFinite(m.actualBoundingBoxRight)&&
-         isFinite(m.actualBoundingBoxAscent)&&isFinite(m.actualBoundingBoxDescent)){
-        var mcx=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;
-        var mcy=(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
-        var inkW=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
-        var inkH=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
-        if(inkW>0&&inkW<size*1.2&&inkH>0&&inkH<size*1.2&&
-           mcx>-size*0.2&&mcx<size*1.2&&mcy>-size*1.2&&mcy<size*0.6){
-          inkCx=mcx;inkCy=mcy;
-        }
-      }
-      g.fillText(pc.ch,size*0.3-inkCx,-size*0.3-inkCy);
+      /* 縦書きの、。は自前描画で字枠の右上に固定する（drawVerticalPunct 参照） */
+      drawVerticalPunct(g,pc.ch,size,font.weight,ink);
     }else{
       if(!pc.horizontal&&SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
       g.fillText(pc.ch,ox,oy+size*0.02);
@@ -1440,7 +1452,7 @@ function renderImageDialog(){
   var title=isSeries?"連作を縦書き画像に":"縦書き画像";
   var h='<div class="dialog" role="dialog" aria-modal="true" aria-label="'+(isSeries?"連作の縦書き画像ツール":"縦書き画像ツール")+'">'+
     '<div class="dialog-inner"><div class="dialog-head"><b class="font-poem" style="letter-spacing:.15em">'+title+"</b>"+
-    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで</span><span class="grow"></span>'+
+    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで（版：'+APP_VERSION+'）</span><span class="grow"></span>'+
     '<button type="button" class="iconbtn" aria-label="画像ツールを閉じる" id="img-close">✕</button></div>';
   /* プレビュー */
   var ratio=size.height/size.width;
