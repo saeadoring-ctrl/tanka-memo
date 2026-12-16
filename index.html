@@ -1267,23 +1267,33 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     g.scale(s.stretchX,s.stretchY);
     g.font=font.weight+" "+size+"px "+font.family;
     var ox=0,oy=0;
-    if(!pc.horizontal){
-      if(TOP_RIGHT_PUNCT[pc.ch]){
-        /* 縦書きの、。は字面の右上に収める。フォントごとに字形の位置が違うので
-           実際のインクの範囲を測って、列から浮かない位置へ寄せる */
-        ox=size*0.2;oy=-size*0.2;
-        var m=g.measureText(pc.ch);
-        if(m&&isFinite(m.actualBoundingBoxLeft)&&isFinite(m.actualBoundingBoxRight)&&
-           isFinite(m.actualBoundingBoxAscent)&&isFinite(m.actualBoundingBoxDescent)){
-          var inkCx=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;
-          var inkCy=(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
-          ox=Math.max(-size*0.15,Math.min(size*0.5,size*0.2-inkCx));
-          oy=Math.max(-size*0.5,Math.min(size*0.15,-size*0.2-inkCy));
+    if(!pc.horizontal&&TOP_RIGHT_PUNCT[pc.ch]){
+      /* 縦書きの、。は字面の右上に収める。横書き字形のインクは左下にあるので、
+         実際のインク範囲を測って右上へ移す。textAlign:center / textBaseline:middle の
+         まま測ると、ブラウザ（iOS Safari等）によって actualBoundingBox の基準が
+         ずれ、ほとんど動かないことがある。そこで測る時も描く時も
+         left / alphabetic に揃え、インク中心がスロット中心から
+         右へ0.3em・上へ0.3emの位置に来るよう原点を逆算する。 */
+      g.textAlign="left";g.textBaseline="alphabetic";
+      /* 測れない場合の既定値：左下にあるインク中心（原点・ベースライン基準） */
+      var inkCx=size*0.18,inkCy=-size*0.12;
+      var m=g.measureText(pc.ch);
+      if(m&&isFinite(m.actualBoundingBoxLeft)&&isFinite(m.actualBoundingBoxRight)&&
+         isFinite(m.actualBoundingBoxAscent)&&isFinite(m.actualBoundingBoxDescent)){
+        var mcx=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;
+        var mcy=(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
+        var inkW=m.actualBoundingBoxLeft+m.actualBoundingBoxRight;
+        var inkH=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;
+        if(inkW>0&&inkW<size*1.2&&inkH>0&&inkH<size*1.2&&
+           mcx>-size*0.2&&mcx<size*1.2&&mcy>-size*1.2&&mcy<size*0.6){
+          inkCx=mcx;inkCy=mcy;
         }
       }
-      else if(SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
+      g.fillText(pc.ch,size*0.3-inkCx,-size*0.3-inkCy);
+    }else{
+      if(!pc.horizontal&&SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
+      g.fillText(pc.ch,ox,oy+size*0.02);
     }
-    g.fillText(pc.ch,ox,oy+size*0.02);
     g.restore();
     pc.drawX=x;pc.drawY=y;pc.drawSize=size;
     if(selectedKey&&pc.key===selectedKey){
