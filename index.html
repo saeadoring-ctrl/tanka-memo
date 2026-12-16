@@ -106,6 +106,7 @@ var TEXT_COLOR_CHOICES=[{id:"auto",label:"自動",value:null},{id:"white",label:
 /* 背景色の既定バリエーション（配色プリセット）。選ぶと読みやすい文字色も一緒に切り替わる。
    自由な背景色選択・文字色選択で、あとからいくらでも上書きできる。デフォルトは白背景・黒文字（雪）。 */
 var BG_PRESETS=[
+{label:"群青",value:"#1a2380",textColorId:"white",chipText:"#ffffff"},
 {label:"藍",value:"#2f3e5c",textColorId:"white",chipText:"#ffffff"},
 {label:"墨",value:"#111111",textColorId:"white",chipText:"#ffffff"},
 {label:"朱",value:"#e60012",textColorId:"white",chipText:"#ffffff"},
@@ -954,6 +955,41 @@ function flattenText(text,keyPrefix){
   });
   return items;
 }
+/* 行頭・行末禁則：句読点などが列の頭に来たり、開き括弧が列の末に残ったりしないよう列の切れ目をずらす */
+var NO_COLUMN_START=new Set(Array.from("、。！？・：；）」』】〕〉》…‥ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶー"));
+var NO_COLUMN_END=new Set(Array.from("（「『【〔〈《"));
+function splitColumns(items,sizes){
+  var breaks=[],pos=0,i;
+  for(i=0;i<sizes.length-1;i++){pos+=sizes[i];breaks.push(pos);}
+  function shiftLater(from,delta){for(var j=from+1;j<breaks.length;j++)breaks[j]+=delta;}
+  for(var bi=0;bi<breaks.length;bi++){
+    var guard=0;
+    while(guard++<10){
+      var b=breaks[bi];
+      var prevStart=bi?breaks[bi-1]:0;
+      var nextEnd=bi+1<breaks.length?breaks[bi+1]:items.length;
+      if(b<=prevStart||b>=nextEnd)break;
+      var prev=items[b-1],next=items[b];
+      if(!prev||!next)break;
+      if(next.ch===" "||next.ch==="　"){items.splice(b,1);shiftLater(bi,-1);continue;}
+      if(prev.ch===" "||prev.ch==="　"){items.splice(b-1,1);breaks[bi]--;shiftLater(bi,-1);continue;}
+      if(NO_COLUMN_START.has(next.ch)){
+        /* 句読点は前の列の末に追い込む */
+        if(b+1<nextEnd){breaks[bi]++;continue;}
+        break;
+      }
+      if(NO_COLUMN_END.has(prev.ch)||(prev.segId&&prev.segId===next.segId)){
+        if(b-1>prevStart){breaks[bi]--;continue;}
+        break;
+      }
+      break;
+    }
+  }
+  var cols=[],start=0;
+  breaks.forEach(function(b){cols.push(items.slice(start,b));start=b;});
+  cols.push(items.slice(start));
+  return cols.filter(function(c){return c.length;});
+}
 /* 1首ぶんの列を作る。layout: single=一列 / columns=句ごとに列分け */
 function poemColumns(text,layout,keyPrefix,phraseSpacing){
   var items=flattenText(text,keyPrefix);
@@ -975,15 +1011,34 @@ function poemColumns(text,layout,keyPrefix,phraseSpacing){
   if(!phrases.length)phrases=[[]];
   var cols=[],MAX=14;
   phrases.forEach(function(ph){
-    for(var i=0;i<ph.length;i+=MAX)cols.push(ph.slice(i,i+MAX));
+    if(ph.length<=MAX){cols.push(ph);return;}
+    var sizes=[],rest=ph.length;
+    while(rest>MAX){sizes.push(MAX);rest-=MAX;}
+    sizes.push(rest);
+    splitColumns(ph.slice(),sizes).forEach(function(c){cols.push(c);});
   });
   return cols;
 }
-function kotobagakiColumns(text,keyPrefix){
+/* 詞書の列を作る。1列の字数を固定せず、歌の列の高さ（targetPerColumn字ぶん）に
+   合うよう列数を決めて均等に分ける。長い詞書が上半分だけに固まらないため。
+   歌より高くなりすぎる分け方は避ける（歌が小さくなってしまうので）。 */
+function kotobagakiColumns(text,keyPrefix,targetPerColumn){
   var items=flattenText(text,keyPrefix).filter(function(it){return it.ch!=="\n";});
-  var cols=[],MAX=20;
-  for(var i=0;i<items.length;i+=MAX)cols.push(items.slice(i,i+MAX));
-  return cols;
+  while(items.length&&(items[0].ch===" "||items[0].ch==="　"))items.shift();
+  while(items.length&&(items[items.length-1].ch===" "||items[items.length-1].ch==="　"))items.pop();
+  if(!items.length)return[];
+  var per=targetPerColumn&&isFinite(targetPerColumn)?targetPerColumn:20;
+  per=Math.max(20,Math.min(64,per));
+  var ideal=items.length/per;
+  var lo=Math.max(1,Math.floor(ideal)),hi=Math.max(lo,Math.ceil(ideal));
+  function score(count){
+    var ratio=items.length/(count*per);
+    return ratio>1?(ratio-1)*1.8:1-ratio;
+  }
+  var count=score(hi)<score(lo)?hi:lo;
+  var sizes=[],baseSize=Math.floor(items.length/count),rem=items.length%count;
+  for(var i=0;i<count;i++)sizes.push(baseSize+(i<rem?1:0));
+  return splitColumns(items,sizes);
 }
 function columnUnits(col,charSpacing,phraseSpacing){
   var u=0;col.forEach(function(it){u+=it.gap?it.gap:charSpacing;});return u;
@@ -1000,7 +1055,13 @@ function computeLayout(ctx){
   var built=entries.map(function(e){
     var layout=e.layout||s.layout;
     var pCols=poemColumns(e.text,layout,"p"+e.poemId,s.phraseSpacing);
-    var kCols=(s.showKotobagaki&&e.kotobagaki)?kotobagakiColumns(e.kotobagaki,"k"+e.poemId):[];
+    /* 詞書1列が歌の列と同じ高さになる字数を目安にする（詞書は0.68倍の大きさ） */
+    var poemUnits=0;
+    pCols.forEach(function(c){
+      poemUnits=Math.max(poemUnits,columnUnits(c,s.charSpacing,s.phraseSpacing));});
+    var kTarget=poemUnits/(KOTOBAGAKI_RATIO*Math.max(s.charSpacing,0.01));
+    var kCols=(s.showKotobagaki&&e.kotobagaki)?
+      kotobagakiColumns(e.kotobagaki,"k"+e.poemId,kTarget):[];
     return{entry:e,pCols:pCols,kCols:kCols,scale:e.scale||1,fitScale:Math.min(e.scale||1,1.15)};
   });
   var titleCols=titleVertical?kotobagakiColumns(ctx.titleText,"title"):[];
@@ -1207,7 +1268,19 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     g.font=font.weight+" "+size+"px "+font.family;
     var ox=0,oy=0;
     if(!pc.horizontal){
-      if(TOP_RIGHT_PUNCT[pc.ch]){ox=size*0.32;oy=-size*0.32;}
+      if(TOP_RIGHT_PUNCT[pc.ch]){
+        /* 縦書きの、。は字面の右上に収める。フォントごとに字形の位置が違うので
+           実際のインクの範囲を測って、列から浮かない位置へ寄せる */
+        ox=size*0.2;oy=-size*0.2;
+        var m=g.measureText(pc.ch);
+        if(m&&isFinite(m.actualBoundingBoxLeft)&&isFinite(m.actualBoundingBoxRight)&&
+           isFinite(m.actualBoundingBoxAscent)&&isFinite(m.actualBoundingBoxDescent)){
+          var inkCx=(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2;
+          var inkCy=(m.actualBoundingBoxDescent-m.actualBoundingBoxAscent)/2;
+          ox=Math.max(-size*0.15,Math.min(size*0.5,size*0.2-inkCx));
+          oy=Math.max(-size*0.5,Math.min(size*0.15,-size*0.2-inkCy));
+        }
+      }
       else if(SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
     }
     g.fillText(pc.ch,ox,oy+size*0.02);
@@ -1392,7 +1465,7 @@ function renderImageDialog(){
     h+='<div class="ctl"><h3>画像に入れる歌・詞書</h3>'+
       '<textarea id="img-custom-text" class="field font-poem" rows="2" aria-label="画像に入れる歌">'+esc(img.customText)+"</textarea>"+
       '<textarea id="img-custom-kotobagaki" class="field font-poem" rows="2" style="margin-top:.4rem" placeholder="詞書（任意）" aria-label="画像に入れる詞書">'+esc(img.customKotobagaki)+"</textarea>"+
-      '<p class="font-note">ここでの変更は画像だけに効くで。元の歌は変わらへん。詞書は歌の右に、本文の0.68倍の大きさで、歌の上端に揃えて上から添える。詞書を足しても歌は中央に来る。</p></div>';
+      '<p class="font-note">ここでの変更は画像だけに効くで。元の歌は変わらへん。詞書は歌の右に、本文の0.68倍の大きさで、歌の上端に揃えて上から添える。長い詞書は歌の高さに合わせて列を分ける。詞書を足しても歌は中央に来る。</p></div>';
   }else{
     h+=seriesPoemControlsHTML();
   }
