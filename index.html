@@ -49,7 +49,26 @@ h2.sec{font-family:var(--font-poem);font-size:1rem;letter-spacing:.18em;margin:0
 .dialog-inner{max-width:48rem;margin:0 auto;padding:1rem 1rem calc(3rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .dialog-head{display:flex;align-items:center;gap:.5rem;position:sticky;top:0;background:var(--bg);z-index:5;padding:.4rem 0}
 .preview-sticky{position:sticky;top:3.2rem;z-index:4;background:var(--bg);padding-bottom:.4rem}
-.preview-box{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.75rem;background:#888;margin:0 auto;max-height:48vh}
+/* 縦書き画像ツール：プレビュー固定＋下部メニュー（ボトムシート）＋保存・共有固定 */
+.dialog.imgtool{overflow:hidden}
+.imgtool-inner{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 1rem}
+.imgtool .dialog-head{position:static;flex:none;padding:.55rem 0 .35rem}
+.preview-area{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:.35rem 0 .55rem;container-type:size}
+.preview-box{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.75rem;background:#888;margin:0 auto;max-height:100%;transition:width .35s ease}
+.preview-tools{position:absolute;left:.35rem;right:.35rem;bottom:.85rem;display:flex;align-items:center;gap:.4rem;pointer-events:none;z-index:3}
+.preview-tools .btn{pointer-events:auto;background:var(--surface);opacity:.94;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:.3rem .8rem}
+.sheet{flex:none;background:var(--surface);border:1px solid var(--border);border-bottom:none;border-radius:1rem 1rem 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);margin:0 -.35rem;padding:0 .85rem}
+.sheet-handle{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;padding:.45rem 0 .35rem;outline:none}
+.sheet-handle:focus-visible{box-shadow:0 0 0 2px var(--accent2);border-radius:.6rem}
+.sheet-grip{display:block;width:2.6rem;height:.28rem;border-radius:999px;background:var(--border);margin:0 auto .3rem}
+.sheet-handle-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.sheet-chev{font-size:1.05rem;line-height:1;color:var(--dim);padding:0 .6rem}
+.sheet-body{height:24vh;height:24dvh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:.15rem .1rem 1.3rem;transition:height .35s ease;scrollbar-width:thin}
+.sheet.open .sheet-body{height:44vh;height:44dvh}
+.dialog.imgtool.dragging .sheet-body,.dialog.imgtool.dragging .preview-box{transition:none}
+.img-footer{flex:none;display:flex;gap:.5rem;background:var(--bg);border-top:1px solid var(--border);padding:.55rem 0 calc(.55rem + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.img-footer .btn{flex:1;justify-content:center;padding:.55rem .4rem;font-size:.92rem}
+@media(max-width:560px){.head-sub{display:none}.sheet-hint{display:none}}
 .preview-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:0 0}
 .preview-box.free{touch-action:none;cursor:grab}
 .ctl{margin-top:1.1rem}.ctl>h3{font-size:.85rem;letter-spacing:.12em;color:var(--dim);margin:0 0.5rem}
@@ -88,7 +107,7 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "Ver1.0";
+var APP_VERSION = "Ver1.1";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -1412,7 +1431,7 @@ function openImageDialog(opts){
   }
   img={mode:opts.mode,poem:opts.poem||null,series:opts.series||null,settings:settings,
     freeChars:freeChars,placed:[],base:40,freeEnabled:false,selectedKey:null,
-    view:{scale:1,tx:0,ty:0},bgImage:null,
+    view:{scale:1,tx:0,ty:0},bgImage:null,sheetOpen:false,sheetScroll:0,
     customText:opts.poem?opts.poem.text:"",customKotobagaki:opts.poem?opts.poem.kotobagaki:"",
     xText:"",pointers:new Map(),pinchDist:0,dragging:null,panning:null};
   if(opts.mode==="series"){
@@ -1462,26 +1481,39 @@ function renderImageDialog(){
   var s=img.settings,size=currentSize();
   var isSeries=img.mode==="series";
   var title=isSeries?"連作を縦書き画像に":"縦書き画像";
-  var h='<div class="dialog" role="dialog" aria-modal="true" aria-label="'+(isSeries?"連作の縦書き画像ツール":"縦書き画像ツール")+'">'+
-    '<div class="dialog-inner"><div class="dialog-head"><b class="font-poem" style="letter-spacing:.15em">'+title+"</b>"+
-    '<span class="small dim">フォント・色・大きさを選んで保存・共有できるで（'+APP_VERSION+'）</span><span class="grow"></span>'+
+  var oldBody=document.getElementById("sheet-body");
+  if(oldBody)img.sheetScroll=oldBody.scrollTop;
+  var h='<div class="dialog imgtool" role="dialog" aria-modal="true" aria-label="'+(isSeries?"連作の縦書き画像ツール":"縦書き画像ツール")+'">'+
+    '<div class="dialog-inner imgtool-inner"><div class="dialog-head"><b class="font-poem" style="letter-spacing:.15em">'+title+"</b>"+
+    '<span class="small dim head-sub">フォント・色・大きさを選んで保存・共有できるで</span>'+
+    '<span class="small dim">'+APP_VERSION+'</span><span class="grow"></span>'+
     '<button type="button" class="iconbtn" aria-label="画像ツールを閉じる" id="img-close">✕</button></div>';
-  /* プレビュー */
+  /* プレビュー（上部に固定。メニューを開くと少し小さくなって見えたままになる） */
   var ratio=size.height/size.width;
-  h+='<div class="preview-sticky"><div class="preview-box'+(img.freeEnabled?" free":"")+'" id="preview-box" '+
-    'style="aspect-ratio:'+size.width+"/"+size.height+';width:min(100%,'+Math.round(48/ratio)+"vh)\">"+
+  h+='<div class="preview-area"><div class="preview-box'+(img.freeEnabled?" free":"")+'" id="preview-box" '+
+    'style="aspect-ratio:'+size.width+"/"+size.height+';width:min(100%,'+Math.round(52/ratio)+
+    'vh);width:min(100cqw,calc(100cqh * '+(size.width/size.height).toFixed(4)+'))">'+
     '<canvas id="img-canvas" width="'+size.width+'" height="'+size.height+'" aria-label="'+
-    (isSeries?"連作の縦書き画像のプレビュー":"縦書き画像のプレビュー")+'"></canvas></div>';
-  /* プレビュー直下：ズーム＋自由配置＋（連作）タイトル/歌全体の調整 */
-  h+='<div class="row" style="margin-top:.45rem" role="group" aria-label="プレビューの拡大">'+
+    (isSeries?"連作の縦書き画像のプレビュー":"縦書き画像のプレビュー")+'"></canvas></div>'+
+    '<div class="preview-tools" role="group" aria-label="プレビューの拡大と自由配置">'+
     '<button type="button" class="btn" data-img-act="zoom-out" aria-label="プレビューを縮小する">−</button>'+
     '<button type="button" class="btn" data-img-act="zoom-reset" aria-label="プレビューを等倍に戻す">'+
     Math.round(img.view.scale*100)+"%</button>"+
     '<button type="button" class="btn" data-img-act="zoom-in" aria-label="プレビューを拡大する">＋</button>'+
-    '<span class="tiny dim">二本指ピンチでも1〜5倍に拡大できる</span><span class="grow"></span>'+
+    '<span class="grow"></span>'+
     '<button type="button" class="btn'+(img.freeEnabled?" primary":"")+'" data-img-act="free-toggle" aria-pressed="'+img.freeEnabled+
-    '" aria-label="'+(img.freeEnabled?"自由配置モードを終わる":"自由配置モードを始める")+'">'+
-    (img.freeEnabled?"自由配置を終わる":"自由配置（1文字ずつ動かす）")+"</button></div>";
+    '" aria-label="'+(img.freeEnabled?"自由配置モードを終わる":"自由配置モードを始める（1文字ずつ動かす）")+'">'+
+    (img.freeEnabled?"自由配置を終わる":"自由配置")+"</button></div></div>";
+  /* 下部メニュー（ボトムシート）：引き上げ／下げでき、中だけスクロールする */
+  h+='<div class="sheet'+(img.sheetOpen?" open":"")+'" id="img-sheet">'+
+    '<div class="sheet-handle" id="sheet-handle" role="button" tabindex="0" aria-expanded="'+img.sheetOpen+
+    '" aria-label="調整メニューを'+(img.sheetOpen?"閉じる":"開く")+'。ドラッグでも引き上げ下げできる">'+
+    '<span class="sheet-grip" aria-hidden="true"></span>'+
+    '<span class="sheet-handle-row"><span class="small dim">調整メニュー</span>'+
+    '<span class="sheet-chev" id="sheet-chev" aria-hidden="true">'+(img.sheetOpen?"⌄":"⌃")+"</span>"+
+    '<span class="tiny dim sheet-hint" style="text-align:right">ドラッグで開閉</span></span></div>'+
+    '<div class="sheet-body" id="sheet-body">'+
+    '<p class="tiny dim" style="margin:.1rem 0 .2rem">画像を見ながら下の項目を調整できるで。プレビューは二本指ピンチでも1〜5倍に拡大できる。</p>';
   if(img.freeEnabled)h+=freeBarHTML();
   if(isSeries){
     h+='<div class="freebar" aria-label="タイトルの大きさと位置"><b class="small">タイトルの大きさと位置</b>'+
@@ -1493,7 +1525,6 @@ function renderImageDialog(){
       sliderRow("歌全体の縦のずれ","poemOffsetY",-30,30,0.5,s.poemOffsetY,function(v){return v.toFixed(1);})+
       '<div class="row"><button type="button" class="btn" data-img-act="poem-offset-reset" aria-label="歌全体の位置のずれを戻す">歌全体のずれを戻す</button></div></div>';
   }
-  h+="</div>"; /* preview-sticky */
 
   if(!isSeries){
     h+='<div class="ctl"><h3>画像に入れる歌・詞書</h3>'+
@@ -1600,9 +1631,7 @@ function renderImageDialog(){
     (isSeries?"首数が多い連作は、ストーリーだと文字を大きく保ちやすいで。":"")+"</p></div>";
   /* 書き出し・共有 */
   h+='<div class="ctl"><h3>書き出し・共有</h3>'+
-    '<p class="font-note">PNGで書き出すで。押すと画像が出るから、長押し（PCは右クリック）で保存してな。</p>'+
-    '<div class="row"><button type="button" class="btn primary" data-img-act="export-png">PNGを書き出す</button>'+
-    '<button type="button" class="btn" data-img-act="download-png">PNGをダウンロード</button></div>'+
+    '<p class="font-note">保存・ダウンロード・共有は画面下のボタンから。保存を押すとPNG画像が出るから、長押し（PCは右クリック）で保存してな。</p>'+
     '<section aria-label="Xに共有" style="margin-top:1rem;border:1px solid var(--border);border-radius:1rem;padding:1rem;background:var(--surface)">'+
     '<h3 style="margin-top:0;font-size:.9rem">Xに投稿</h3>'+
     '<textarea id="x-text" class="field" rows="4" aria-label="Xの投稿文">'+esc(img.xText)+"</textarea>"+
@@ -1610,9 +1639,17 @@ function renderImageDialog(){
     '<div class="row"><button type="button" class="btn primary" data-img-act="x-share-image" aria-label="画像と投稿文を共有する。共有シートでXを選ぶ">画像と投稿文を共有（Xを選ぶ）</button>'+
     '<button type="button" class="btn" data-img-act="x-intent" aria-label="Xの投稿画面を本文入りで開く">Xの投稿画面を開く</button></div>'+
     '<p class="font-note">共有シートが使える端末では画像ごと渡せる。投稿画面だけ開く場合は、書き出したPNGを添付してな。</p></section></div>';
-  h+="</div></div>";
+  /* シートを閉じて、保存・共有を下部に固定 */
+  h+='</div></div>'+
+    '<div class="img-footer">'+
+    '<button type="button" class="btn primary" data-img-act="export-png" aria-label="画像を保存する。PNG画像が出るので長押しで保存">↓ 画像を保存</button>'+
+    '<button type="button" class="btn" data-img-act="download-png" aria-label="PNGをダウンロードする">ダウンロード</button>'+
+    '<button type="button" class="btn" data-img-act="x-share-image" aria-label="画像と投稿文を共有する。共有シートでXを選ぶ">共有する</button>'+
+    "</div></div></div>";
   document.getElementById("overlay").innerHTML=h;
   bindImageDialog();
+  var newBody=document.getElementById("sheet-body");
+  if(newBody&&img.sheetScroll)newBody.scrollTop=img.sheetScroll;
   applyView();
   redrawImage();
   updateXCount();
@@ -1795,7 +1832,62 @@ function bindImageDialog(){
       persistImageSettings();redrawImage();});});
   ov.querySelectorAll("[data-img-act]").forEach(function(btn){
     btn.addEventListener("click",function(){imageAction(btn.getAttribute("data-img-act"),btn);});});
+  bindSheetHandle();
   bindPreviewGestures();
+}
+/* 下部メニューの開閉：ハンドルのドラッグで引き上げ下げ、タップ／キーで切替。
+   開くとプレビューが少し小さくなり、見えたままメニュー内だけスクロールできる。 */
+function setSheetOpen(open){
+  img.sheetOpen=open;
+  var sheet=document.getElementById("img-sheet"),
+      handle=document.getElementById("sheet-handle"),
+      chev=document.getElementById("sheet-chev"),
+      body=document.getElementById("sheet-body");
+  if(body)body.style.height="";
+  if(sheet)sheet.classList.toggle("open",open);
+  if(handle){
+    handle.setAttribute("aria-expanded",open);
+    handle.setAttribute("aria-label","調整メニューを"+(open?"閉じる":"開く")+"。ドラッグでも引き上げ下げできる");
+  }
+  if(chev)chev.textContent=open?"⌄":"⌃";
+  setTimeout(function(){clampView();applyView();},380);
+}
+function bindSheetHandle(){
+  var handle=document.getElementById("sheet-handle"),
+      body=document.getElementById("sheet-body"),
+      dialog=document.querySelector(".dialog.imgtool");
+  if(!handle||!body)return;
+  var drag=null;
+  handle.addEventListener("pointerdown",function(e){
+    handle.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,startY:e.clientY,startH:body.offsetHeight,moved:false};
+    if(dialog)dialog.classList.add("dragging");
+  });
+  handle.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dy=drag.startY-e.clientY;
+    if(Math.abs(dy)>6)drag.moved=true;
+    if(!drag.moved)return;
+    var minH=window.innerHeight*0.16,maxH=window.innerHeight*0.56;
+    body.style.height=Math.max(minH,Math.min(maxH,drag.startH+dy))+"px";
+    clampView();applyView();
+  });
+  function endDrag(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var wasDrag=drag.moved,h=body.offsetHeight;
+    drag=null;
+    if(dialog)dialog.classList.remove("dragging");
+    if(!wasDrag){setSheetOpen(!img.sheetOpen);return;}
+    var mid=window.innerHeight*(0.24+0.44)/2;
+    setSheetOpen(h>mid);
+  }
+  handle.addEventListener("pointerup",endDrag);
+  handle.addEventListener("pointercancel",endDrag);
+  handle.addEventListener("keydown",function(e){
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();setSheetOpen(!img.sheetOpen);}
+    else if(e.key==="ArrowUp"){e.preventDefault();setSheetOpen(true);}
+    else if(e.key==="ArrowDown"){e.preventDefault();setSheetOpen(false);}
+  });
 }
 function imageAction(act,btn){
   var s=img.settings,id=btn.getAttribute("data-id"),v=btn.getAttribute("data-v");
@@ -1829,7 +1921,7 @@ function imageAction(act,btn){
     case "zoom-in":img.view.scale=Math.min(5,img.view.scale*1.25);clampView();applyView();rerenderZoomLabel();break;
     case "zoom-out":img.view.scale=Math.max(1,img.view.scale/1.25);clampView();applyView();rerenderZoomLabel();break;
     case "zoom-reset":img.view={scale:1,tx:0,ty:0};applyView();rerenderZoomLabel();break;
-    case "free-toggle":img.freeEnabled=!img.freeEnabled;
+    case "free-toggle":img.freeEnabled=!img.freeEnabled;img.sheetScroll=0;
       if(!img.freeEnabled)img.selectedKey=null;rerender();break;
     case "free-deselect":img.selectedKey=null;rerender();break;
     case "free-prev":case "free-next":{
@@ -1952,11 +2044,11 @@ function bindPreviewGestures(){
 }
 function refreshFreeBar(){
   /* 自由配置バーの中身だけ差し替える（プレビューを再生成しない） */
-  var bars=document.querySelectorAll(".preview-sticky .freebar");
+  var bars=document.querySelectorAll(".sheet-body .freebar");
   if(bars.length&&img.freeEnabled){
     var tmp=document.createElement("div");tmp.innerHTML=freeBarHTML();
     bars[0].replaceWith(tmp.firstChild);
-    var newBar=document.querySelector(".preview-sticky .freebar");
+    var newBar=document.querySelector(".sheet-body .freebar");
     newBar.querySelectorAll("[data-img-act]").forEach(function(btn){
       btn.onclick=function(){imageAction(btn.getAttribute("data-img-act"),btn);};});
     newBar.querySelectorAll("[data-free]").forEach(function(el){
