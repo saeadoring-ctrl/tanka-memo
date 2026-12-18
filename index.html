@@ -35,6 +35,9 @@ h2.sec{font-family:var(--font-poem);font-size:1rem;letter-spacing:.18em;margin:0
 .notice{margin-top:.6rem;background:var(--surface2);border-radius:.6rem;padding:.55rem.8rem;font-size:.875rem;color:var(--dim)}
 .poem-text{font-family:var(--font-poem);line-height:1.9;letter-spacing:.04em;white-space:pre-wrap;word-break:break-all}
 .kotobagaki{font-family:var(--font-poem);font-size:.85em;color:var(--dim);line-height:1.8;white-space:pre-wrap}
+.char-count{font-size:.78rem;color:var(--dim);margin:.35rem 0 0;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.char-count.exact{color:var(--accent2);font-weight:700}
+.char-count.over{color:var(--accent);font-weight:700}
 .vertical-text{writing-mode:vertical-rl;text-orientation:mixed;letter-spacing:.08em;line-height:2}
 .badge{font-size:.72rem;border-radius:999px;background:var(--surface2);padding:.15rem.6rem;color:var(--dim)}
 .badge.done{background:var(--accent2);color:var(--on-accent)}
@@ -107,7 +110,7 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "Ver1.2";
+var APP_VERSION = "Ver1.4";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -186,6 +189,30 @@ flush();return segments;
 }
 function stripRuby(t){return parseRubySegments(t).map(function(s){return s.base;}).join("");}
 function rubyReadings(t){return parseRubySegments(t).map(function(s){return s.ruby||"";}).filter(Boolean).join(" ");}
+/* ---------- 文字数カウント ----------
+   空白（半角・全角スペース）と改行は数えない。ルビは親文字だけを数え、よみは数えない。
+   詞書は呼び出し側で渡さないので含めない。入力途中の未完成ルビ
+   （｜漢字《よ のような形）でも、よみ部分と記号は数えない。 */
+function poemCountBase(text){
+var s=stripRuby(text||"");
+s=s.replace(/《[^》]*》?/g,"").replace(/[｜|]/g,"");
+return s;
+}
+function poemCountInfo(text){
+var base=poemCountBase(text);
+var segments=base.split(/[\s　]+/).filter(function(x){return x.length;})
+.map(function(x){return Array.from(x).length;});
+var n=segments.reduce(function(a,b){return a+b;},0);
+var diff=n-31,cls=diff===0?"exact":(diff>0?"over":"");
+var label=(segments.length>1?segments.join("・")+"＝":"")+n+"字 ・ "+
+(diff===0?"ちょうど31字":diff<0?"31字まであと"+(-diff)+"字":"31字より"+diff+"字多い");
+return{count:n,segments:segments,label:label,cls:cls};
+}
+function charCountHTML(text,targetId){
+var info=poemCountInfo(text||"");
+return '<p class="char-count'+(info.cls?" "+info.cls:"")+'"'+
+(targetId?' data-count-for="'+targetId+'"':"")+">"+esc(info.label)+"</p>";
+}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rubyHTML(text,vertical){
 return parseRubySegments(text).map(function(s){
@@ -406,6 +433,7 @@ function render(){
     h+='<button type="button" class="btn" data-act="kotobagaki-new-show">＋ 詞書を添える</button>';
   }
   h+='<textarea id="new-poem-text" class="field font-poem" rows="2" style="margin-top:.6rem;font-size:1.25rem" placeholder="ここに一首"></textarea>'+
+    charCountHTML("","new-poem-text")+
     '<p class="tiny dim" style="margin:.4rem 0">'+esc(RUBY_HINT)+"</p>"+
     '<div class="row"><button type="button" class="btn" data-act="ruby-new-text">選んだ文字にルビをつける</button>'+
     '<select id="new-series" class="inline-field" aria-label="所属する連作">'+seriesOptions(null,true)+"</select>"+
@@ -537,6 +565,7 @@ function poemCardHTML(p){
       '<div class="row" style="margin:.35rem 0"><button type="button" class="btn" data-act="ruby-edit-kotobagaki" data-id="'+p.id+'">詞書の選んだ文字にルビをつける</button></div>'+
       '<label class="small dim">歌</label>'+
       '<textarea id="edit-text-'+p.id+'" class="field font-poem" rows="2" style="font-size:1.2rem">'+esc(p.text)+"</textarea>"+
+      charCountHTML(p.text,"edit-text-"+p.id)+
       '<div class="row" style="margin:.35rem 0"><button type="button" class="btn" data-act="ruby-edit-text" data-id="'+p.id+'">選んだ文字にルビをつける</button></div>'+
       '<div class="row"><select id="edit-series-'+p.id+'" class="inline-field" aria-label="編集：連作">'+seriesOptions(p.seriesId,true)+"</select>"+
       '<select id="edit-status-'+p.id+'" class="inline-field" aria-label="編集：状態">'+
@@ -557,6 +586,7 @@ function poemCardHTML(p){
         'px;font-weight:'+st.textWeight+'">'+rubyHTML(p.kotobagaki)+"</p>";
       h+='<p class="poem-text" style="margin:.45rem 0 0;font-size:'+fs+'px;font-weight:'+st.textWeight+'">'+rubyHTML(p.text)+"</p>";
     }
+    h+=charCountHTML(p.text);
     if(p.memo)h+='<p class="small dim" style="margin:.55rem 0 0">メモ：'+esc(p.memo)+"</p>";
     if(p.sceneMemo)h+='<p class="small dim" style="margin:.3rem 0 0">場面：'+esc(p.sceneMemo)+"</p>";
     h+='<div class="row" style="margin-top:.7rem"><button type="button" class="btn" data-act="status-toggle" data-id="'+p.id+'">'+
@@ -574,6 +604,7 @@ function poemCardHTML(p){
     p.candidates.forEach(function(c){
       h+='<div class="candidate"><p class="poem-text" style="margin:0;font-size:'+Math.round(fs*0.95)+
         'px;font-weight:'+st.textWeight+'">'+rubyHTML(c.text)+"</p>"+
+        charCountHTML(c.text)+
         (c.memo?'<p class="small dim" style="margin:.25rem 0 0">'+esc(c.memo)+"</p>":"")+
         '<div class="row" style="margin-top:.4rem"><button type="button" class="btn" aria-label="この候補を定稿にする" data-act="candidate-promote" data-id="'+p.id+'" data-cid="'+c.id+'">定稿にする</button>'+
         '<button type="button" class="btn" aria-label="この候補を削除" data-act="candidate-delete" data-id="'+p.id+'" data-cid="'+c.id+'">候補を消す</button></div>';
@@ -585,6 +616,7 @@ function poemCardHTML(p){
     });
     h+='<p class="tiny dim" style="margin:.6rem 0 .3rem">候補にもルビは 俯瞰《ふかん》 の形で書けるで。</p>'+
       '<textarea id="cand-text-'+p.id+'" class="field font-poem" rows="2" placeholder="候補の一首"></textarea>'+
+      charCountHTML("","cand-text-"+p.id)+
       '<div class="row" style="margin-top:.4rem"><button type="button" class="btn" data-act="ruby-candidate" data-id="'+p.id+'">選んだ文字にルビをつける</button>'+
       '<input id="cand-memo-'+p.id+'" class="inline-field grow" aria-label="候補のメモ" placeholder="候補のメモ（任意）">'+
       '<button type="button" class="btn primary" data-act="candidate-add" data-id="'+p.id+'">候補を足す</button></div>';
@@ -603,6 +635,13 @@ function drawGacha(count){
   return picks;
 }
 function bindMain(){
+  document.querySelectorAll("[data-count-for]").forEach(function(el){
+    var target=document.getElementById(el.getAttribute("data-count-for"));
+    if(!target)return;
+    var update=function(){var info=poemCountInfo(target.value);
+      el.textContent=info.label;
+      el.className="char-count"+(info.cls?" "+info.cls:"");};
+    target.addEventListener("input",update);update();});
   var search=document.getElementById("search");
   if(search)search.addEventListener("input",function(){
     ui.query=search.value;var pos=search.selectionStart;render();
@@ -1200,14 +1239,17 @@ function computeLayout(ctx){
     poemLeft=Math.min(poemLeft,cursorX);
     if(bi<built.length-1)cursorX-=0.9*s.phraseSpacing*base;
   });
-  /* ルビ（縦書き：親文字の右側に、区間の長さに均等に散らす） */
+  /* ルビ（縦書き：親文字の右側に、区間の長さに均等に散らす）。
+     親文字の中心から0.62em（歌・詞書・縦書きタイトル共通）。
+     以前は0.66emで、親文字から離れて見えたため少し寄せた。
+     これ以上詰めると字形によっては親文字と重なる。 */
   Object.keys(segments).forEach(function(segId){
     var seg=segments[segId];if(!seg.ruby)return;
     var rubyChars=Array.from(seg.ruby),rSize=seg.size*0.38;
     var top=seg.first.y-seg.advance/2,span=(seg.last.y+seg.advance/2)-top;
     rubyChars.forEach(function(rc,i){
       placed.push({key:segId+":ruby"+i,ch:rc,
-        x:seg.first.x+seg.size*0.66,
+        x:seg.first.x+seg.size*0.62,
         y:top+span*(i+0.5)/rubyChars.length,
         size:rSize,kind:"ruby",poemId:seg.poemId,followKey:seg.first.key,parentKind:seg.kind});
     });
@@ -1237,7 +1279,7 @@ function computeLayout(ctx){
       rubyChars.forEach(function(rc,i){
         placed.push({key:segId+":ruby"+i,ch:rc,
           x:left+span*(i+0.5)/rubyChars.length,
-          y:seg.first.y-seg.size*0.78,
+          y:seg.first.y-seg.size*0.74,
           size:rSize,kind:"ruby",poemId:null,followKey:seg.first.key,parentKind:"title",horizontal:true});
       });
     });
