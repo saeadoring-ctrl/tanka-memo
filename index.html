@@ -8,7 +8,7 @@
 <title>短歌スーパーメモ帳 独立版</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;700&family=Kaisei+Decol:wght@400;500;700&family=Klee+One:wght@400;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Zen+Antique&family=Hina+Mincho&family=Kaisei+Tokumin:wght@400;500;700;800&family=Kaisei+HarunoUmi:wght@400;500;700&family=Sawarabi+Mincho&family=Yuji+Mai&family=Yuji+Boku&family=Yomogi&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Kosugi+Maru&family=DotGothic16&family=Kaisei+Opti:wght@400;500;700&family=Shippori+Antique&family=Shippori+Mincho+B1:wght@400;500;600;700;800&family=Zen+Antique+Soft&family=BIZ+UDMincho:wght@400;700&family=Zen+Kurenaido&family=Shizuru&family=Zen+Kaku+Gothic+Antique:wght@400;500;700;900&family=Kiwi+Maru:wght@300;400;500&family=Sawarabi+Gothic&display=swap" rel="stylesheet" />
+<link id="google-fonts" media="print" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700&family=Noto+Serif+JP:wght@400;500;600;700&family=Zen+Old+Mincho:wght@400;700&family=Kaisei+Decol:wght@400;500;700&family=Klee+One:wght@400;600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=M+PLUS+Rounded+1c:wght@400;500;700&family=Zen+Antique&family=Hina+Mincho&family=Kaisei+Tokumin:wght@400;500;700;800&family=Kaisei+HarunoUmi:wght@400;500;700&family=Sawarabi+Mincho&family=Yuji+Mai&family=Yuji+Boku&family=Yomogi&family=Zen+Maru+Gothic:wght@400;500;700;900&family=Kosugi+Maru&family=DotGothic16&family=Kaisei+Opti:wght@400;500;700&family=Shippori+Antique&family=Shippori+Mincho+B1:wght@400;500;600;700;800&family=Zen+Antique+Soft&family=BIZ+UDMincho:wght@400;700&family=Zen+Kurenaido&family=Shizuru&family=Zen+Kaku+Gothic+Antique:wght@400;500;700;900&family=Kiwi+Maru:wght@300;400;500&family=Sawarabi+Gothic&display=swap" rel="stylesheet" />
 <style>
 :root{color-scheme:light dark;--bg:#fdfcf9;--surface:#fff;--surface2:#f4f1ea;--text:#1c1a17;--dim:#7a7368;--border:#e8e4dc;--accent:#b73a2e;--accent2:#2f3e5c;--on-accent:#fff;--font-poem:"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",serif}
 @media(prefers-color-scheme:dark){:root{--bg:#171512;--surface:#211e1a;--surface2:#2a2722;--text:#f2ede4;--dim:#a79e90;--border:#3a362f;--accent:#e0654f;--accent2:#93a7cc;--on-accent:#101623}}
@@ -103,14 +103,45 @@ details.ctl summary{cursor:pointer;font-size:.85rem;letter-spacing:.12em;color:v
 </style>
 </head>
 <body>
-<main class="wrap" id="app"></main>
+<main class="wrap" id="app"><p class="font-poem dim" data-boot-loading style="text-align:center;padding:3rem 1rem;letter-spacing:.15em">読み込み中やで…</p></main>
 <div id="overlay"></div>
+<script>
+/* 起動見張り：本体が止まっても真っ白にせず、元のデータを書き出せるようにする */
+(function(){
+function showRecovery(){
+var app=document.getElementById("app");
+if(!app||!app.querySelector("[data-boot-loading]"))return;
+app.innerHTML='<section class="panel" style="margin-top:2rem"><h2 class="sec">うまく開けへんかった</h2>'+
+'<p class="small" style="line-height:1.8">ごめん、起動で引っかかっとる。歌のデータはこの端末の中に残っとるはずやから、'+
+'まず下のボタンで元のデータを書き出して控えを取ってな。そのあと「もう一度開く」を試してみて。</p>'+
+'<div class="row"><button type="button" class="btn primary" id="boot-export">元のデータを書き出す</button>'+
+'<button type="button" class="btn" id="boot-reload">もう一度開く</button></div>'+
+'<p class="tiny dim" id="boot-msg" style="margin-top:.6rem"></p></section>';
+document.getElementById("boot-reload").onclick=function(){location.reload();};
+document.getElementById("boot-export").onclick=function(){
+var msg=document.getElementById("boot-msg");
+try{
+var raw=localStorage.getItem("tanka-standalone-v1");
+if(!raw){msg.textContent="この端末には保存データが見つからへんかった。";return;}
+var url=URL.createObjectURL(new Blob([raw],{type:"application/json"}));
+var a=document.createElement("a");a.href=url;a.download="tanka-memo-raw-backup.json";
+document.body.appendChild(a);a.click();a.remove();
+setTimeout(function(){URL.revokeObjectURL(url);},4000);
+msg.textContent="書き出したで。そのファイルを大事に置いといてな。";
+}catch(e){msg.textContent="書き出しに失敗した。ブラウザの容量や設定を確認してみて。";}
+};
+}
+var timer=setTimeout(showRecovery,10000);
+window.__tankaBooted=function(){clearTimeout(timer);};
+window.__tankaBootFailed=function(){clearTimeout(timer);showRecovery();};
+})();
+</script>
 <script>
 "use strict";
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "Ver1.5";
+var APP_VERSION = "Ver1.6";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -606,7 +637,8 @@ kanjiReadingMap[c]={on:on,kun:kun};i=j;}
 }
 return kanjiReadingMap[ch]||null;
 }
-var SMALL_KANA="ゃゅょぁぃぅぇぉゎャュョァィゥェォヮｬｭｮｧｨｩｪｫﾞﾟ";
+/* 画像描画側の SMALL_KANA（Set）と名前がぶつからんよう別名にする */
+var SMALL_KANA_STR="ゃゅょぁぃぅぇぉゎャュョァィゥェォヮｬｭｮｧｨｩｪｫﾞﾟ";
 var KANA_ROWS=["あいうえお","かきくけこがぎぐげご","さしすせそざじずぜぞ","たちつてとだぢづでど",
 "なにぬねの","はひふへほばびぶべぼぱぴぷぺぽ","まみむめも","やゆよ","らりるれろ","わをん"];
 function isKanaCh(ch){return /[ぁ-ゖゝゞァ-ヺー-ヿｧ-ﾟ]/.test(ch);}
@@ -621,7 +653,7 @@ function moraOfKana(s){
 var n=0,prevKana=false;
 Array.from(s||"").forEach(function(ch){
 if(isKanaCh(ch)){
-if(!(SMALL_KANA.indexOf(ch)>=0&&prevKana))n++;
+if(!(SMALL_KANA_STR.indexOf(ch)>=0&&prevKana))n++;
 prevKana=true;
 }else prevKana=false;
 });
@@ -688,7 +720,7 @@ while(i<chars.length){
 var ch=chars[i];
 if(ch==="ヶ"||ch==="ヵ"){n+=1;estimated=true;lastKanjiMora=1;prevKana=false;prevKanji=false;i++;continue;}
 if(isKanaCh(ch)){
-if(!(SMALL_KANA.indexOf(ch)>=0&&prevKana))n++;
+if(!(SMALL_KANA_STR.indexOf(ch)>=0&&prevKana))n++;
 prevKana=true;prevKanji=false;i++;continue;
 }
 prevKana=false;
@@ -739,7 +771,7 @@ prevKanji=false;i++; /* 句読点・記号・空白は数えない */
 }
 return{count:n,estimated:estimated};
 }
-function poemCountInfo(text){
+function poemCountInfoRaw(text){
 var raw=String(text||"");
 /* 入力途中の未完成ルビ（《の閉じ忘れ）でもよみで数える */
 if((raw.match(/《/g)||[]).length>(raw.match(/》/g)||[]).length)raw+="》";
@@ -769,6 +801,15 @@ var label=(counts.length>1?counts.join("・")+"＝":"")+n+"音"+
 (diff===0?"（ちょうど）":diff<0?"（あと"+(-diff)+"音）":"（"+diff+"音多い）")+
 (estimated?"・推定":"");
 return{count:n,segments:counts,estimated:estimated,label:label,cls:cls};
+}
+var poemCountCache=new Map();
+function poemCountInfo(text){
+var key=String(text||""),hit=poemCountCache.get(key);
+if(hit)return hit;
+var info=poemCountInfoRaw(key);
+if(poemCountCache.size>4000)poemCountCache.clear();
+poemCountCache.set(key,info);
+return info;
 }
 function charCountHTML(text,targetId){
 var info=poemCountInfo(text||"");
@@ -811,38 +852,98 @@ function defaultState(){return{version:1,poems:[],series:[],
 settings:{textScale:1,textWeight:500,verticalAll:false,authorName:"",bgColor:"#ffffff",textColorId:"black",customTextColor:"#000000",
 single:defaultImageSettings(),singleFree:{},seriesImg:{}}};}
 var state=defaultState();
+var loadFailed=false;
 function loadState(){
 try{var raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
-var parsed=JSON.parse(raw);if(!parsed||!Array.isArray(parsed.poems))return;
+var parsed=JSON.parse(raw);
+if(!parsed||!Array.isArray(parsed.poems))throw new Error("bad saved data");
 state=normalizeState(parsed);
-}catch(e){}
+}catch(e){loadFailed=true;}
 }
 function normalizeState(p){
-var d=defaultState(),s=p.settings||{};
-var out={version:1,poems:Array.isArray(p.poems)?p.poems:[],series:Array.isArray(p.series)?p.series:[],
+var d=defaultState(),s=(p.settings&&typeof p.settings==="object")?p.settings:{};
+var out={version:1,
+poems:(Array.isArray(p.poems)?p.poems:[]).filter(function(x){return x&&typeof x==="object";}),
+series:(Array.isArray(p.series)?p.series:[]).filter(function(x){return x&&typeof x==="object";}),
 settings:{textScale:s.textScale||1,textWeight:s.textWeight||500,verticalAll:!!s.verticalAll,
 authorName:typeof s.authorName==="string"?s.authorName:"",
 bgColor:/^#[0-9a-fA-F]{6}$/.test(s.bgColor||"")?s.bgColor:"#ffffff",
 textColorId:["auto","white","black","shu","gold","aka","custom"].indexOf(s.textColorId)>=0?s.textColorId:"black",
 customTextColor:/^#[0-9a-fA-F]{6}$/.test(s.customTextColor||"")?s.customTextColor.toLowerCase():"#000000",
-single:Object.assign(defaultImageSettings(),s.single||{}),
-singleFree:s.singleFree||{},seriesImg:s.seriesImg||{}}};
+single:Object.assign(defaultImageSettings(),(s.single&&typeof s.single==="object")?s.single:{}),
+singleFree:(s.singleFree&&typeof s.singleFree==="object")?s.singleFree:{},
+seriesImg:(s.seriesImg&&typeof s.seriesImg==="object"&&!Array.isArray(s.seriesImg))?s.seriesImg:{}}};
 out.poems.forEach(function(poem){
-poem.kotobagaki=poem.kotobagaki||"";poem.memo=poem.memo||"";poem.sceneMemo=poem.sceneMemo||"";
+poem.text=typeof poem.text==="string"?poem.text:"";
+poem.kotobagaki=typeof poem.kotobagaki==="string"?poem.kotobagaki:"";
+poem.memo=typeof poem.memo==="string"?poem.memo:"";
+poem.sceneMemo=typeof poem.sceneMemo==="string"?poem.sceneMemo:"";
 poem.seriesId=poem.seriesId==null?null:poem.seriesId;
 poem.seriesOrder=typeof poem.seriesOrder==="number"?poem.seriesOrder:0;
 poem.isFavorite=!!poem.isFavorite;poem.status=poem.status==="done"?"done":"draft";
-poem.candidates=Array.isArray(poem.candidates)?poem.candidates:[];
+poem.candidates=(Array.isArray(poem.candidates)?poem.candidates:[])
+.filter(function(c){return c&&typeof c==="object";});
+poem.candidates.forEach(function(c){
+c.text=typeof c.text==="string"?c.text:"";
+c.memo=typeof c.memo==="string"?c.memo:"";});
 poem.createdAt=poem.createdAt||nowISO();poem.updatedAt=poem.updatedAt||poem.createdAt;
 });
-out.series.forEach(function(sr){sr.note=sr.note||"";sr.createdAt=sr.createdAt||nowISO();});
+out.series.forEach(function(sr){
+sr.title=typeof sr.title==="string"?sr.title:"";
+sr.note=typeof sr.note==="string"?sr.note:"";
+sr.createdAt=sr.createdAt||nowISO();});
 Object.keys(out.settings.seriesImg).forEach(function(k){
-out.settings.seriesImg[k]=Object.assign(defaultImageSettings(),out.settings.seriesImg[k]);});
+var v=out.settings.seriesImg[k];
+out.settings.seriesImg[k]=Object.assign(defaultImageSettings(),(v&&typeof v==="object")?v:{});});
+/* IDは数値だけにそろえる（読み込んだJSONの細工でHTMLに割り込めんように）。
+   付け替えた場合は参照先も追随させる */
+function safeIds(list){
+var used={},map={};
+list.forEach(function(item){
+var old=item.id,num=(typeof old==="number"&&isFinite(old))?old:
+(typeof old==="string"&&/^\d+$/.test(old))?Number(old):null;
+if(num==null||used[num]){num=uid();while(used[num])num++;}
+used[num]=1;item.id=num;
+if(String(old)!==String(num))map[String(old)]=num;
+});
+return map;
+}
+function remapKey(map,key){
+if(Object.prototype.hasOwnProperty.call(map,key))return String(map[key]);
+return /^\d+$/.test(key)?key:null;
+}
+var seriesIdMap=safeIds(out.series),poemIdMap=safeIds(out.poems);
+out.poems.forEach(function(poem){
+safeIds(poem.candidates);
+if(poem.seriesId!=null){
+var k=remapKey(seriesIdMap,String(poem.seriesId));
+poem.seriesId=k==null?null:Number(k);
+}});
+function remapObjKeys(obj,map){
+var next={};
+Object.keys(obj||{}).forEach(function(k){
+var nk=remapKey(map,k);if(nk!=null)next[nk]=obj[k];});
+return next;
+}
+out.settings.seriesImg=remapObjKeys(out.settings.seriesImg,seriesIdMap);
+out.settings.singleFree=remapObjKeys(out.settings.singleFree,poemIdMap);
+function sanitizeImgRefs(cfg){
+if(!cfg||typeof cfg!=="object")return;
+["orderIds","excludedIds"].forEach(function(field){
+cfg[field]=(Array.isArray(cfg[field])?cfg[field]:[]).map(function(id){
+var k=remapKey(poemIdMap,String(id));return k==null?null:Number(k);
+}).filter(function(id){return id!=null;});});
+cfg.poemScales=remapObjKeys(cfg.poemScales,poemIdMap);
+cfg.poemLayouts=remapObjKeys(cfg.poemLayouts,poemIdMap);
+}
+sanitizeImgRefs(out.settings.single);
+Object.keys(out.settings.seriesImg).forEach(function(k){
+sanitizeImgRefs(out.settings.seriesImg[k]);});
 return out;
 }
 var saveTimer=null;
 function save(){clearTimeout(saveTimer);saveTimer=setTimeout(saveNow,120);}
-function saveNow(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function saveNow(){if(loadFailed)return;try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
 catch(e){notice("端末内に保存できへんかった。容量がいっぱいかもしれへん。JSON書き出しで控えを取ってな。");}}
 function poemById(id){return state.poems.find(function(p){return p.id===id;});}
 function seriesById(id){return state.series.find(function(s){return s.id===id;});}
@@ -865,11 +966,42 @@ try{var ff=new FontFace(localFontFamily(rec.id),rec.buffer);
 return ff.load().then(function(loaded){document.fonts.add(loaded);return true;}).catch(function(){return false;});
 }catch(e){return Promise.resolve(false);}
 }
+var registeredLocalFonts={};
+function neededLocalFontIds(){
+var ids={},st=state.settings||{};
+function scan(cfg){if(!cfg)return;
+["fontId","titleFontId","fallbackFontId","titleFallbackFontId"].forEach(function(k){
+var v=cfg[k];if(v&&typeof v==="string"&&v.indexOf("local:")===0)ids[v.slice(6)]=1;});}
+scan(st.single);
+Object.keys(st.seriesImg||{}).forEach(function(k){scan(st.seriesImg[k]);});
+if(typeof img!=="undefined"&&img)scan(img.settings);
+return Object.keys(ids);
+}
+function ensureLocalFont(id){
+if(registeredLocalFonts[id])return Promise.resolve(true);
+return fontDbOp("readonly",function(s){return s.get(id);}).then(function(rec){
+if(!rec)return false;
+return registerFontFace(rec).then(function(ok){if(ok)registeredLocalFonts[id]=1;return ok;});
+}).catch(function(){return false;});
+}
 function refreshLocalFonts(){
-return fontDbOp("readonly",function(s){return s.getAll();}).then(function(recs){
-localFonts=(recs||[]).map(function(r){return{id:r.id,label:r.label,fileName:r.fileName,size:r.size};});
-return Promise.all((recs||[]).map(registerFontFace));
-}).catch(function(){localFonts=[];});
+/* 全フォントの実データを一度に読み込むと重いので、一覧は名前だけ拾い、
+   登録は今使っとるフォントだけにする */
+return new Promise(function(res){
+var meta=[];
+openFontDb().then(function(db){
+var req=db.transaction(FONT_STORE,"readonly").objectStore(FONT_STORE).openCursor();
+req.onsuccess=function(){var cur=req.result;
+if(cur){var r=cur.value;
+meta.push({id:r.id,label:r.label,fileName:r.fileName,size:r.size});cur.continue();}
+else{localFonts=meta;res();}};
+req.onerror=function(){localFonts=meta;res();};
+}).catch(function(){localFonts=[];res();});
+}).then(function(){
+return neededLocalFontIds().reduce(function(chain,id){
+return chain.then(function(){return ensureLocalFont(id);});
+},Promise.resolve());
+});
 }
 function formatBytes(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(1)+" MB";}
 function looksLikeFont(buf){var b=new Uint8Array(buf.slice(0,4));
@@ -882,10 +1014,12 @@ if(!looksLikeFont(buf)){notice("フォントファイルとして読み取れへ
 var label=file.name.replace(/\.[^.]+$/,"");
 var rec={id:String(uid()),label:label,fileName:file.name,size:file.size,buffer:buf};
 return fontDbOp("readwrite",function(s){return s.put(rec);}).then(function(){
-return registerFontFace(rec).then(function(){return refreshLocalFonts().then(function(){return rec;});});});
+return registerFontFace(rec).then(function(ok){if(ok)registeredLocalFonts[rec.id]=1;
+return refreshLocalFonts().then(function(){return rec;});});});
 }).catch(function(){notice("フォントの読み込みに失敗したで。");return null;});
 }
 function deleteLocalFont(id){
+delete registeredLocalFonts[id];
 return fontDbOp("readwrite",function(s){return s.delete(id);}).then(refreshLocalFonts);
 }
 function fontById(id){
@@ -907,7 +1041,7 @@ var ui={tab:"all",seriesFilter:null,query:"",notice:"",gachaCount:3,gachaResult:
   showKotobagakiNew:false,editingPoemId:null,confirmDeletePoemId:null,
   editingSeriesId:null,confirmDeleteSeriesId:null,manageSeriesId:null,
   pickerQuery:"",pickerOnlyUnassigned:false,pickerSelected:{},
-  candidateOpen:{},confirmDeleteCandidate:null};
+  candidateOpen:{},confirmDeleteCandidate:null,listLimit:50};
 function notice(msg){ui.notice=msg;var el=document.getElementById("notice");
   if(el){el.textContent=msg;el.style.display=msg?"block":"none";}
   if(msg&&document.querySelector(".dialog")){
@@ -934,13 +1068,19 @@ function filteredPoems(){
       if(!hit)return false;}
     return true;});
 }
+var seriesOptionsCache={};
 function seriesOptions(selected,includeNone){
+  var key=(includeNone?"1":"0")+"|"+selected;
+  if(seriesOptionsCache[key])return seriesOptionsCache[key];
   var h=includeNone?'<option value="">なし（連作に入れない）</option>':"";
-  return h+state.series.map(function(s){
+  h+=state.series.map(function(s){
     return '<option value="'+s.id+'"'+(selected===s.id?" selected":"")+">"+esc(stripRuby(s.title))+"</option>";}).join("");
+  seriesOptionsCache[key]=h;
+  return h;
 }
 
 function render(){
+  seriesOptionsCache={};
   var app=document.getElementById("app");
   var fav=state.poems.filter(function(p){return p.isFavorite;}).length;
   var draft=state.poems.filter(function(p){return p.status==="draft";}).length;
@@ -960,6 +1100,7 @@ function render(){
       (st.verticalAll?"横書き表示に切り替える":"縦書き表示に切り替える")+'"><span class="font-poem">'+
       (st.verticalAll?"横書き":"縦書き")+'</span> <span class="tiny dim">'+(st.verticalAll?"Aa→":"あ↓")+"</span></button></div>";
   h+='<p id="notice" role="status" class="notice" style="display:'+(ui.notice?"block":"none")+'">'+esc(ui.notice)+"</p>";
+  if(loadFailed)h+='<div class="notice" role="alert">保存しとるデータを読み取れへんかった。元のデータは消してへんし、上書き保存も止めとるで。まず元のデータを書き出して控えを取ってな。 <button type="button" class="btn primary" data-act="raw-export">元のデータを書き出す</button></div>';
 
   /* バックアップ・移行 */
   h+='<section class="panel" aria-label="バックアップと移行" style="margin-top:1rem">'+
@@ -1056,7 +1197,11 @@ function render(){
         "上の欄に一首書いてみて。推敲候補はあとからいくらでも足せるで。":
         "この条件に合う歌はないみたい。フィルタを変えてみて。")+"</p></div>";
   }
-  list.forEach(function(p){h+=poemCardHTML(p);});
+  var shown=list.slice(0,ui.listLimit);
+  shown.forEach(function(p){h+=poemCardHTML(p);});
+  if(list.length>shown.length)h+='<div style="text-align:center;padding:.5rem 0 1rem">'+
+    '<button type="button" class="btn" data-act="list-more">もっと見る（残り'+(list.length-shown.length)+'首）</button>'+
+    '<p class="tiny dim">全部で'+list.length+'首あるで。一度に全部出すと重くなるから、少しずつ出しとる。検索や連作の絞り込みも使ってな。</p></div>';
   h+="</section>";
   app.innerHTML=h;
   bindMain();
@@ -1091,7 +1236,7 @@ function seriesManageHTML(s){
     '<label class="checkline"><input type="checkbox" id="picker-only" aria-label="連作なしの歌だけ表示"'+
     (ui.pickerOnlyUnassigned?" checked":"")+">連作なしだけ</label></div>";
   if(!state.poems.length)h+='<p class="small dim">まだ歌がない。先に一首作ってな。</p>';
-  cand.forEach(function(p){
+  cand.slice(0,100).forEach(function(p){
     var cur=p.seriesId!=null?seriesById(p.seriesId):null;
     h+='<label class="checkline"><input type="checkbox" data-picker="'+p.id+'" aria-label="「'+
       esc(stripRuby(p.text).slice(0,30))+'」を選ぶ"'+(ui.pickerSelected[p.id]?" checked":"")+">"+
@@ -1099,6 +1244,7 @@ function seriesManageHTML(s){
       (cur?'<span class="badge">現在：'+esc(stripRuby(cur.title))+"（移る）</span>":'<span class="badge">連作なし</span>')+
       '<span class="small dim">'+(p.status==="draft"?"制作中":"完成")+"</span></label>";
   });
+  if(cand.length>100)h+='<p class="tiny dim">候補が多いので最初の100首だけ出しとる。上の検索で絞ってな。</p>';
   var selCount=Object.keys(ui.pickerSelected).filter(function(k){return ui.pickerSelected[k];}).length;
   h+='<div class="row" style="margin-top:.6rem"><button type="button" class="btn primary" data-act="series-add-selected" data-id="'+s.id+'"'+
     (selCount?"":" disabled")+">選んだ"+selCount+"首を入れる</button></div></div>";
@@ -1209,7 +1355,7 @@ function bindMain(){
     target.addEventListener("input",update);update();});
   var search=document.getElementById("search");
   if(search)search.addEventListener("input",function(){
-    ui.query=search.value;var pos=search.selectionStart;render();
+    ui.query=search.value;ui.listLimit=50;var pos=search.selectionStart;render();
     var s2=document.getElementById("search");if(s2){s2.focus();try{s2.setSelectionRange(pos,pos);}catch(e){}}});
   var ps=document.getElementById("picker-search");
   if(ps)ps.addEventListener("input",function(){ui.pickerQuery=ps.value;var pos=ps.selectionStart;render();
@@ -1242,7 +1388,9 @@ function mainAction(act,btn){
     case "text-scale":state.settings.textScale=Number(btn.getAttribute("data-v"));save();render();break;
     case "text-weight":state.settings.textWeight=Number(btn.getAttribute("data-v"));save();render();break;
     case "toggle-vertical-all":state.settings.verticalAll=!state.settings.verticalAll;save();render();break;
-    case "tab":ui.tab=btn.getAttribute("data-v");render();break;
+    case "tab":ui.tab=btn.getAttribute("data-v");ui.listLimit=50;render();break;
+    case "list-more":ui.listLimit+=100;render();break;
+    case "raw-export":rawExportData();break;
     case "gacha-count":ui.gachaCount=Number(btn.getAttribute("data-v"));render();break;
     case "gacha-draw":ui.gachaResult=drawGacha(ui.gachaCount);render();break;
     case "gacha-use":{
@@ -1277,8 +1425,8 @@ function mainAction(act,btn){
       if(!title){notice("連作のタイトルを入れてな。");break;}
       state.series.push({id:uid(),title:title,note:val("new-series-note"),createdAt:nowISO()});
       save();render();notice("連作「"+stripRuby(title)+"」を作ったで。");break;}
-    case "series-filter":ui.seriesFilter=(ui.seriesFilter===id?null:id);render();break;
-    case "series-filter-clear":ui.seriesFilter=null;render();break;
+    case "series-filter":ui.seriesFilter=(ui.seriesFilter===id?null:id);ui.listLimit=50;render();break;
+    case "series-filter-clear":ui.seriesFilter=null;ui.listLimit=50;render();break;
     case "series-edit":ui.editingSeriesId=id;render();break;
     case "series-edit-cancel":ui.editingSeriesId=null;render();break;
     case "series-edit-save":{var s=seriesById(id);if(!s)break;
@@ -1414,7 +1562,17 @@ function base64ToBuf(b64){
   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return bytes.buffer;
 }
+function rawExportData(){
+  try{
+    var raw=localStorage.getItem(STORAGE_KEY);
+    if(!raw){notice("この端末には保存データが見つからへんかった。");return;}
+    downloadBlob(new Blob([raw],{type:"application/json"}),
+      "tanka-memo-raw-backup-"+fileDate()+".json");
+    notice("元のデータを書き出したで。そのファイルを大事に置いといてな。");
+  }catch(e){notice("書き出しに失敗したで。");}
+}
 function exportJSON(){
+  if(loadFailed){rawExportData();return;}
   saveNow();
   fontDbOp("readonly",function(s){return s.getAll();}).catch(function(){return[];}).then(function(recs){
     var data={app:"tanka-super-memo-standalone",version:1,exportedAt:nowISO(),
@@ -1448,7 +1606,8 @@ function applyImport(data,mode){
   var incoming=normalizeState(data);
   var fonts=Array.isArray(data.localFonts)?data.localFonts:[];
   var fontJobs=fonts.map(function(f){
-    try{var rec={id:String(f.id||uid()),label:f.label||"端末内フォント",fileName:f.fileName||"",size:f.size||0,
+    try{var rec={id:/^[A-Za-z0-9_-]+$/.test(String(f.id||""))?String(f.id):String(uid()),
+label:typeof f.label==="string"?f.label:"端末内フォント",fileName:typeof f.fileName==="string"?f.fileName:"",size:f.size||0,
       buffer:base64ToBuf(f.dataBase64||"")};
       return fontDbOp("readwrite",function(s){return s.put(rec);}).catch(function(){});
     }catch(e){return Promise.resolve();}
@@ -1466,7 +1625,7 @@ function applyImport(data,mode){
         if(poemById(p.id))p.id=uid();
         state.poems.push(p);});
     }
-    saveNow();closeModal();render();
+    loadFailed=false;saveNow();closeModal();render();
     notice(mode==="replace"?"控えに置き換えたで。歌"+state.poems.length+"首や。":
       "合流させたで。歌は全部で"+state.poems.length+"首になった。");
   });
@@ -1967,14 +2126,19 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
 }
 function ensureFontsLoaded(ctx){
   var s=ctx.settings;
-  var body=resolveFont(s.fontId,s.fontWeight,s.fallbackFontId);
-  var title=s.titleFontId==="same-as-body"?body:resolveFont(s.titleFontId,s.titleFontWeight,s.titleFallbackFontId);
-  var sample="あいうえお漢字短歌";
-  var jobs=[body,title].map(function(f){
-    try{return document.fonts.load(f.weight+' 40px "'+f.loadName+'"',sample).catch(function(){});}
-    catch(e){return Promise.resolve();}
+  var localIds=[s.fontId,s.titleFontId,s.fallbackFontId,s.titleFallbackFontId]
+    .filter(function(v){return v&&typeof v==="string"&&v.indexOf("local:")===0;})
+    .map(function(v){return v.slice(6);});
+  return Promise.all(localIds.map(ensureLocalFont)).then(function(){
+    var body=resolveFont(s.fontId,s.fontWeight,s.fallbackFontId);
+    var title=s.titleFontId==="same-as-body"?body:resolveFont(s.titleFontId,s.titleFontWeight,s.titleFallbackFontId);
+    var sample="あいうえお漢字短歌";
+    var jobs=[body,title].map(function(f){
+      try{return document.fonts.load(f.weight+' 40px "'+f.loadName+'"',sample).catch(function(){});}
+      catch(e){return Promise.resolve();}
+    });
+    return Promise.all(jobs);
   });
-  return Promise.all(jobs);
 }
 
 /* ---------- 画像ダイアログ ---------- */
@@ -1992,7 +2156,7 @@ function fontSelectHTML(attr,selected,includeSame){
     esc(f.label)+"（"+esc(f.note)+"）</option>";}).join("");
   if(localFonts.length)h+='<optgroup label="端末内フォント（自分のフォント）">'+
     localFonts.map(function(f){var v="local:"+f.id;
-      return '<option value="'+v+'"'+(selected===v?" selected":"")+">"+esc(f.label)+"</option>";}).join("")+"</optgroup>";
+      return '<option value="'+esc(v)+'"'+(selected===v?" selected":"")+">"+esc(f.label)+"</option>";}).join("")+"</optgroup>";
   return h+"</select>";
 }
 function fontControlsHTML(prefix,title){
@@ -2023,8 +2187,8 @@ function localFontControlsHTML(){
   localFonts.forEach(function(f){
     h+='<div class="row" style="padding:.35rem 0;border-top:1px dashed var(--border)">'+
       '<span class="grow">'+esc(f.label)+' <span class="tiny dim">'+esc(f.fileName)+" ・ "+formatBytes(f.size)+"</span></span>"+
-      '<button type="button" class="btn" data-img-act="use-local-font" data-id="'+f.id+'" aria-label="端末内フォント「'+esc(f.label)+'」を使う">本文に使う</button>'+
-      '<button type="button" class="btn" data-img-act="delete-local-font" data-id="'+f.id+'" aria-label="端末内フォント「'+esc(f.label)+'」を消す">消す</button></div>';
+      '<button type="button" class="btn" data-img-act="use-local-font" data-id="'+esc(f.id)+'" aria-label="端末内フォント「'+esc(f.label)+'」を使う">本文に使う</button>'+
+      '<button type="button" class="btn" data-img-act="delete-local-font" data-id="'+esc(f.id)+'" aria-label="端末内フォント「'+esc(f.label)+'」を消す">消す</button></div>';
   });
   return h+"</div>";
 }
@@ -2685,9 +2849,19 @@ function refreshFreeBar(){
 }
 
 /* ---------- 起動 ---------- */
+try{
 loadState();
 render();
+if(window.__tankaBooted)window.__tankaBooted();
+}catch(e){
+if(window.__tankaBootFailed)window.__tankaBootFailed();
+else throw e;
+}
+var gf=document.getElementById("google-fonts");
+if(gf){gf.onload=function(){if(img)redrawImage();};gf.media="all";}
+setTimeout(function(){
 refreshLocalFonts().then(function(){if(img)renderImageDialog();});
+},0);
 </script>
 </body>
 </html>
