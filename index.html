@@ -57,7 +57,7 @@ h2.sec{font-family:var(--font-poem);font-size:1rem;letter-spacing:.18em;margin:0
 .imgtool-inner{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:0 1rem}
 .imgtool .dialog-head{position:static;flex:none;padding:.55rem 0 .35rem}
 .preview-area{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:.35rem 0 .55rem;container-type:size}
-.preview-box{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.75rem;background:#888;margin:0 auto;max-height:100%;transition:width .35s ease}
+.preview-box{position:relative;overflow:hidden;border:1px solid var(--border);border-radius:.75rem;background:#888;margin:0 auto;max-height:100%;transition:width .35s ease;touch-action:none}
 .preview-tools{position:absolute;left:.35rem;right:.35rem;bottom:.85rem;display:flex;align-items:center;gap:.4rem;pointer-events:none;z-index:3}
 .preview-tools .btn{pointer-events:auto;background:var(--surface);opacity:.94;box-shadow:0 2px 10px rgba(0,0,0,.18);padding:.3rem .8rem}
 .sheet{flex:none;background:var(--surface);border:1px solid var(--border);border-bottom:none;border-radius:1rem 1rem 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.10);margin:0 -.35rem;padding:0 .85rem}
@@ -141,7 +141,7 @@ window.__tankaBootFailed=function(){clearTimeout(timer);showRecovery();};
 /* ============ 短歌スーパーメモ帳 独立版 ============
 サーバーに一切依存せず、データはこの端末のブラウザ内
 （localStorage / IndexedDB）にだけ保存される単一HTMLアプリ。 */
-var APP_VERSION = "Ver1.6";
+var APP_VERSION = "Ver1.9";
 var STORAGE_KEY = "tanka-standalone-v1";
 var FONT_DB = "tanka-standalone-fonts", FONT_STORE = "fonts";
 var KOTOBAGAKI_RATIO = 0.68;
@@ -844,8 +844,8 @@ fontId:"shippori",fontWeight:null,fallbackFontId:"shippori",
 titleFontId:"same-as-body",titleFontWeight:null,titleFallbackFontId:"shippori",
 fontScale:1,stretchX:1,stretchY:1,charSpacing:1,phraseSpacing:1,
 showTitle:true,showKotobagaki:true,showAuthor:true,
-frameEnabled:false,frameX:50,frameY:50,frameWidthPct:24,
-bgFit:"cover",bgOpacity:1,bgPosX:50,bgPosY:50,
+frameEnabled:false,frameX:50,frameY:50,frameWidthPct:24,textOutline:false,
+bgFit:"cover",bgOpacity:1,bgPosX:50,bgPosY:50,bgScale:1,
 titleLayout:"vertical",titleScale:1,titleOffsetX:0,titleOffsetY:0,poemOffsetY:0,
 poemScales:{},poemLayouts:{},orderIds:[],excludedIds:[],freeChars:{}};}
 function defaultState(){return{version:1,poems:[],series:[],
@@ -2018,17 +2018,31 @@ function computeLayout(ctx){
    iOS Safari で実測値の基準がずれてほとんど効かなかった（実機で2回確認）。
    自前描画ならフォントやブラウザによらず、必ず字枠の右上（中心から
    右へ0.30em・上へ0.30em）に収まる。原点は字枠の中心。 */
-function drawVerticalPunct(g,ch,size,weight,ink){
+function drawVerticalPunct(g,ch,size,weight,ink,outline){
   var cx=size*0.30,cy=-size*0.30;
+  /* 白ふち：文字サイズに比例した太さ。太字でも字形が潰れへんよう控えめにする */
+  var ow=outline?Math.max(1.2,size*0.16):0;
   g.save();
+  g.lineJoin="round";g.lineCap="round";
   g.fillStyle=ink;g.strokeStyle=ink;
   if(ch==="。"||ch==="．"){
-    g.beginPath();
     if(ch==="．"){
+      if(outline){
+        g.beginPath();g.arc(cx,cy,size*0.07+ow*0.55,0,Math.PI*2);
+        g.fillStyle="#ffffff";g.fill();g.fillStyle=ink;
+      }
+      g.beginPath();
       g.arc(cx,cy,size*0.07,0,Math.PI*2);g.fill();
     }else{
       var wScale=Math.max(0.75,Math.min(1.5,(weight||500)/500));
-      g.lineWidth=Math.max(1,size*0.048*wScale);
+      var lw=Math.max(1,size*0.048*wScale);
+      if(outline){
+        g.beginPath();g.arc(cx,cy,size*0.13,0,Math.PI*2);
+        g.strokeStyle="#ffffff";g.lineWidth=lw+ow*1.5;g.stroke();
+        g.strokeStyle=ink;
+      }
+      g.beginPath();
+      g.lineWidth=lw;
       g.arc(cx,cy,size*0.13,0,Math.PI*2);g.stroke();
     }
   }else if(ch==="、"){
@@ -2037,22 +2051,32 @@ function drawVerticalPunct(g,ch,size,weight,ink){
     var k=Math.max(0.9,Math.min(1.12,0.85+((weight||500)/500)*0.15));
     function qx(dx){return cx+size*dx*k;}
     function qy(dy){return cy+size*dy*k;}
-    g.beginPath();
-    g.moveTo(qx(-0.13),qy(-0.13));
-    g.bezierCurveTo(qx(-0.02),qy(-0.12),qx(0.07),qy(-0.05),qx(0.10),qy(0.03));
-    g.bezierCurveTo(qx(0.12),qy(0.10),qx(0.06),qy(0.15),qx(-0.02),qy(0.13));
-    g.bezierCurveTo(qx(-0.01),qy(0.04),qx(-0.05),qy(-0.04),qx(-0.13),qy(-0.13));
-    g.closePath();g.fill();
+    function traceTen(){
+      g.beginPath();
+      g.moveTo(qx(-0.13),qy(-0.13));
+      g.bezierCurveTo(qx(-0.02),qy(-0.12),qx(0.07),qy(-0.05),qx(0.10),qy(0.03));
+      g.bezierCurveTo(qx(0.12),qy(0.10),qx(0.06),qy(0.15),qx(-0.02),qy(0.13));
+      g.bezierCurveTo(qx(-0.01),qy(0.04),qx(-0.05),qy(-0.04),qx(-0.13),qy(-0.13));
+      g.closePath();
+    }
+    if(outline){traceTen();g.fillStyle="#ffffff";g.fill();
+      g.strokeStyle="#ffffff";g.lineWidth=ow;g.stroke();g.fillStyle=ink;g.strokeStyle=ink;}
+    traceTen();g.fill();
   }else{ /* ，：全角コンマは頭が右上、尾が左下へ流れる雫形のまま */
     function px(dx){return cx+size*dx;}
     function py(dy){return cy+size*dy;}
-    g.beginPath();
-    g.moveTo(px(-0.10),py(0.16));
-    g.bezierCurveTo(px(-0.09),py(0.04),px(-0.07),py(-0.06),px(-0.01),py(-0.12));
-    g.bezierCurveTo(px(0.05),py(-0.16),px(0.11),py(-0.11),px(0.10),py(-0.03));
-    g.bezierCurveTo(px(0.09),py(0.05),px(0.03),py(0.10),px(-0.03),py(0.11));
-    g.bezierCurveTo(px(-0.06),py(0.12),px(-0.09),py(0.14),px(-0.10),py(0.16));
-    g.closePath();g.fill();
+    function traceComma(){
+      g.beginPath();
+      g.moveTo(px(-0.10),py(0.16));
+      g.bezierCurveTo(px(-0.09),py(0.04),px(-0.07),py(-0.06),px(-0.01),py(-0.12));
+      g.bezierCurveTo(px(0.05),py(-0.16),px(0.11),py(-0.11),px(0.10),py(-0.03));
+      g.bezierCurveTo(px(0.09),py(0.05),px(0.03),py(0.10),px(-0.03),py(0.11));
+      g.bezierCurveTo(px(-0.06),py(0.12),px(-0.09),py(0.14),px(-0.10),py(0.16));
+      g.closePath();
+    }
+    if(outline){traceComma();g.fillStyle="#ffffff";g.fill();
+      g.strokeStyle="#ffffff";g.lineWidth=ow;g.stroke();g.fillStyle=ink;g.strokeStyle=ink;}
+    traceComma();g.fill();
   }
   g.restore();
 }
@@ -2064,14 +2088,24 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
   g.fillStyle=state.settings.bgColor;g.fillRect(0,0,W,H);
   if(ctx.bgImage&&ctx.bgImage.img){
     var img=ctx.bgImage.img;
-    var scale=s.bgFit==="cover"?Math.max(W/img.width,H/img.height):Math.min(W/img.width,H/img.height);
+    var bgScale=(typeof s.bgScale==="number"&&isFinite(s.bgScale))?Math.min(4,Math.max(1,s.bgScale)):1;
+    var baseScale=s.bgFit==="cover"?Math.max(W/img.width,H/img.height):Math.min(W/img.width,H/img.height);
+    var scale=baseScale*bgScale;
     var dw=img.width*scale,dh=img.height*scale;
+    /* 拡大の中心は画像の中心。位置は既存の横・縦位置（溢れ分の配分）で決めるので、
+       50%の時は中心拡大になり、cover/contain の収め方とも矛盾しない */
     var dx=(W-dw)*(s.bgPosX/100),dy=(H-dh)*(s.bgPosY/100);
     g.save();g.globalAlpha=s.bgOpacity;g.drawImage(img,dx,dy,dw,dh);g.restore();
   }
   var layout=computeLayout(ctx);
   ctx.placed=layout.placed;ctx.base=layout.base;
   var ink=textColorValue();
+  /* 文字のふち（白）：オンの時だけ、本文・ルビ・詞書・タイトル・作者名に
+     白い縁取りを付けて背景画像の上でも浮いて読めるようにする。
+     太さは文字サイズの16%（最小1.2px）で、太字でも字形が潰れへん程度に抑える */
+  var outlineOn=!!s.textOutline;
+  var outlineColor="#ffffff";
+  function outlineWidthFor(sz){return Math.max(1.2,sz*0.16);}
   var bodyFont=resolveFont(s.fontId,s.fontWeight,s.fallbackFontId);
   var titleFont=s.titleFontId==="same-as-body"?bodyFont:
     resolveFont(s.titleFontId,s.titleFontWeight,s.titleFallbackFontId);
@@ -2085,10 +2119,22 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     ctx.frameRect={x:fx,y:fy,w:fw,h:fh};
   }else ctx.frameRect=null;
   function freeOf(key){return freeChars[key]||{dx:0,dy:0,scale:1,rotation:0};}
+  function validColor(v){return typeof v==="string"&&/^#[0-9a-fA-F]{6}$/.test(v)?v.toLowerCase():null;}
+  /* 個別色：その文字の freeChars に color があれば全体の文字色より優先する。
+     ルビは親文字（followKey）の色に追従する（ルビ自身の色指定は使わない） */
+  function inkOf(pc){
+    if(pc.kind==="ruby"&&pc.followKey){
+      var pc1=validColor(freeOf(pc.followKey).color);if(pc1)return pc1;
+      return ink;
+    }
+    var pc2=validColor(freeOf(pc.key).color);if(pc2)return pc2;
+    return ink;
+  }
   g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
   layout.placed.forEach(function(pc){
     var f=freeOf(pc.key),dx=f.dx||0,dy=f.dy||0;
     if(pc.followKey){var ff=freeOf(pc.followKey);dx+=ff.dx||0;dy+=ff.dy||0;}
+    var charInk=inkOf(pc);
     var x=pc.x+dx,y=pc.y+dy;
     var font=(pc.kind==="title"||pc.parentKind==="title")?titleFont:bodyFont;
     var size=pc.size*(f.scale||1);
@@ -2102,9 +2148,15 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     var ox=0,oy=0;
     if(!pc.horizontal&&TOP_RIGHT_PUNCT[pc.ch]){
       /* 縦書きの、。は自前描画で字枠の右上に固定する（drawVerticalPunct 参照） */
-      drawVerticalPunct(g,pc.ch,size,font.weight,ink);
+      drawVerticalPunct(g,pc.ch,size,font.weight,charInk,outlineOn);
     }else{
       if(!pc.horizontal&&SMALL_KANA.has(pc.ch)){ox=size*0.12;oy=-size*0.1;}
+      g.fillStyle=charInk;
+      if(outlineOn){
+        g.strokeStyle=outlineColor;g.lineWidth=outlineWidthFor(size);
+        g.lineJoin="round";g.miterLimit=2;
+        g.strokeText(pc.ch,ox,oy+size*0.02);
+      }
       g.fillText(pc.ch,ox,oy+size*0.02);
     }
     g.restore();
@@ -2120,7 +2172,13 @@ function drawImage(canvas,ctx,freeChars,selectedKey){
     var ay=ctx.frameRect?ctx.frameRect.y+ctx.frameRect.h-aSize*0.9:H-aSize*1.4;
     g.save();g.font=bodyFont.weight+" "+aSize+"px "+bodyFont.family;
     g.fillStyle=ink;g.textAlign="center";g.textBaseline="middle";
-    g.fillText(stripRuby(state.settings.authorName.trim()),W/2,ay);g.restore();
+    var authorText=stripRuby(state.settings.authorName.trim());
+    if(outlineOn){
+      g.strokeStyle=outlineColor;g.lineWidth=outlineWidthFor(aSize);
+      g.lineJoin="round";g.miterLimit=2;
+      g.strokeText(authorText,W/2,ay);
+    }
+    g.fillText(authorText,W/2,ay);g.restore();
   }
   return layout;
 }
@@ -2208,7 +2266,7 @@ function openImageDialog(opts){
     freeChars:freeChars,placed:[],base:40,freeEnabled:false,selectedKey:null,
     view:{scale:1,tx:0,ty:0},bgImage:null,sheetOpen:false,sheetScroll:0,
     customText:opts.poem?opts.poem.text:"",customKotobagaki:opts.poem?opts.poem.kotobagaki:"",
-    xText:"",pointers:new Map(),pinchDist:0,dragging:null,panning:null};
+    xText:"",pointers:new Map(),pinchDist:0,pinchScale:1,pinchTarget:null,pinchBgScale:1,dragging:null,panning:null};
   if(opts.mode==="series"){
     var poems=seriesPoems(opts.series.id);
     var known={};poems.forEach(function(p){known[p.id]=1;});
@@ -2288,7 +2346,7 @@ function renderImageDialog(){
     '<span class="sheet-chev" id="sheet-chev" aria-hidden="true">'+(img.sheetOpen?"⌄":"⌃")+"</span>"+
     '<span class="tiny dim sheet-hint" style="text-align:right">ドラッグで開閉</span></span></div>'+
     '<div class="sheet-body" id="sheet-body">'+
-    '<p class="tiny dim" style="margin:.1rem 0 .2rem">画像を見ながら下の項目を調整できるで。プレビューは二本指ピンチでも1〜5倍に拡大できる。</p>';
+    '<p class="tiny dim" style="margin:.1rem 0 .2rem">画像を見ながら下の項目を調整できるで。'+(img.bgImage?'背景画像がある時は、プレビューを二本指ピンチすると背景画像だけが拡大・縮小する（書き出しにも反映）。プレビュー自体の拡大は上の＋／−ボタンで。':'プレビューは二本指ピンチでも1〜5倍に拡大できる。')+'</p>';
   if(img.freeEnabled)h+=freeBarHTML();
   if(isSeries){
     h+='<div class="freebar" aria-label="タイトルの大きさと位置"><b class="small">タイトルの大きさと位置</b>'+
@@ -2385,12 +2443,19 @@ function renderImageDialog(){
       [["cover","全面に敷く"],["contain","全体を収める"]].map(function(o){
         return '<button type="button" class="chip" aria-pressed="'+(s.bgFit===o[0])+'" aria-label="背景画像の入れ方を'+o[1]+
           'にする" data-img-act="bg-fit" data-v="'+o[0]+'">'+o[1]+"</button>";}).join("")+"</div>"+
+      sliderRow("拡大","bgScale",1,4,0.05,(typeof s.bgScale==="number"&&isFinite(s.bgScale)?s.bgScale:1),pct)+
+      '<p class="font-note">背景画像だけを中心から拡大するで（100〜400%）。プレビューを二本指ピンチしても同じ拡大率が変わって、書き出すPNGにもそのまま反映される。横・縦の位置と組み合わせて見せたい部分を選んでな。</p>'+
+      '<div class="row"><button type="button" class="btn" data-img-act="bg-scale-reset" aria-label="背景画像の拡大を100%に戻す">拡大を100%に戻す</button></div>'+
       sliderRow("濃さ","bgOpacity",0.05,1,0.05,s.bgOpacity,pct)+
       '<p class="font-note">薄くすると下の背景色が透けて、文字が読みやすくなるで。</p>'+
       sliderRow("横の位置","bgPosX",0,100,1,s.bgPosX,function(v){return Math.round(v)+"%";})+
       sliderRow("縦の位置","bgPosY",0,100,1,s.bgPosY,function(v){return Math.round(v)+"%";});
   }
   h+="</div>";
+  /* 文字のふち（白） */
+  h+='<div class="ctl"><h3>文字のふち</h3>'+
+    '<label class="checkline"><input type="checkbox" data-img-check="textOutline"'+(s.textOutline?" checked":"")+">文字のふちを白くする</label>"+
+    '<p class="font-note">オンにすると本文・ルビ・詞書・タイトル・作者名の周りに白い縁取りが付いて、背景画像の上でも文字が浮いて読みやすくなるで。縁の太さは文字の大きさに合わせて自動で変わる。デフォルトはオフで、設定はこの端末に残る。</p></div>';
   /* 白枠 */
   h+='<div class="ctl"><h3>白枠</h3>'+
     '<label class="checkline"><input type="checkbox" data-img-check="frameEnabled"'+(s.frameEnabled?" checked":"")+">枠を入れる</label>";
@@ -2469,15 +2534,49 @@ function seriesPoemControlsHTML(){
     '<p class="font-note">一首ごとの大きさは50〜200%。並べ方は一首だけ上書きできる（「全体に合わせる」で戻る）。設定は連作ごとにこの端末に残る。</p></div>';
   return h;
 }
+/* 自由配置で色を付ける先のキー。ルビは親文字に追従するので、ルビを選んだ時は親文字のキーを返す */
+function freeColorKey(pc){
+  if(!pc)return null;
+  if(pc.kind==="ruby"&&pc.followKey)return pc.followKey;
+  return pc.key;
+}
+function freeColorOf(pc){
+  var k=freeColorKey(pc);if(!k)return null;
+  var f=img.freeChars[k];
+  if(f&&typeof f.color==="string"&&/^#[0-9a-fA-F]{6}$/.test(f.color))return f.color.toLowerCase();
+  return null;
+}
+function bindFreeColorInputs(root){
+  if(!root)return;
+  root.querySelectorAll("[data-free-color]").forEach(function(el){
+    el.addEventListener("input",function(){
+      if(!img)return;
+      var sel=img.placed.find(function(pc){return pc.key===img.selectedKey;});
+      if(!sel)return;
+      var k=freeColorKey(sel);if(!k)return;
+      if(!img.freeChars[k])img.freeChars[k]={dx:0,dy:0,scale:1,rotation:0};
+      img.freeChars[k].color=el.value.toLowerCase();
+      el.style.boxShadow="0 0 0 2px var(--bg),0 0 0 4px var(--accent2)";
+      var scope=el.closest(".freebar")||root;
+      var lab=scope.querySelector("[data-free-color-label]");
+      if(lab)lab.textContent=el.value.toLowerCase();
+      var resetBtn=scope.querySelector('[data-img-act="free-color-reset"]');
+      if(resetBtn)resetBtn.disabled=false;
+      persistImageSettings();redrawImage();
+    });
+  });
+}
 function freeBarHTML(){
   var sel=img.placed.find(function(pc){return pc.key===img.selectedKey;});
   if(!sel){
     return '<div class="freebar" aria-label="自由配置"><b class="small">自由配置</b>'+
-      '<p class="font-note" style="margin:.3rem 0">動かしたい文字をタップして選んでな。歌・詞書・タイトル・ルビのどれでも1文字ずつドラッグできる。ルビは親文字についてくる。何もない所をドラッグするとプレビューを動かせる。</p>'+
+      '<p class="font-note" style="margin:.3rem 0">動かしたい文字をタップして選んでな。歌・詞書・タイトル・ルビのどれでも1文字ずつドラッグできて、大きさ・回転・色も1文字ずつ変えられる。ルビは親文字についてきて、色も親文字に追従する。何もない所をドラッグするとプレビューを動かせる。</p>'+
       '<div class="row"><button type="button" class="btn" data-img-act="free-reset-all">配置を全部もとに戻す</button></div></div>';
   }
   var f=img.freeChars[sel.key]||{dx:0,dy:0,scale:1,rotation:0};
   var kindLabel={poem:"歌",kotobagaki:"詞書",title:"タイトル",ruby:"ルビ"}[sel.kind]||sel.kind;
+  var customColor=freeColorOf(sel);
+  var pickerColor=customColor||textColorValue();
   return '<div class="freebar" aria-label="選んだ文字の調整"><div class="row">'+
     '<b class="small">選んだ文字「'+esc(sel.ch)+"」（"+kindLabel+"）</b><span class='grow'></span>"+
     '<button type="button" class="iconbtn" data-img-act="free-prev" aria-label="前の文字を選ぶ">←</button>'+
@@ -2492,6 +2591,12 @@ function freeBarHTML(){
     '<button type="button" class="btn" data-img-act="free-rot-left" aria-label="選んだ文字を左へ15度回す">↺15°</button>'+
     '<button type="button" class="btn" data-img-act="free-rot-right" aria-label="選んだ文字を右へ15度回す">↻15°</button>'+
     '<button type="button" class="btn" data-img-act="free-rot-reset" aria-label="選んだ文字の回転を0度に戻す">0°</button></div>'+
+    '<div class="slider-row"><label>色</label>'+
+    '<input type="color" data-free-color aria-label="選んだ文字の色を自由に選ぶ" value="'+esc(pickerColor)+'"'+
+    (customColor?' style="box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent2)"':"")+'>'+
+    '<span class="small" data-free-color-label>'+(customColor?esc(customColor):"全体と同じ")+'</span>'+
+    '<button type="button" class="btn" data-img-act="free-color-reset" aria-label="選んだ文字の色を全体の文字色に戻す"'+(customColor?"":" disabled")+'>全体に戻す</button></div>'+
+    '<p class="font-note" style="margin:.15rem 0 .35rem">色はこの文字だけに付くで。全体の文字色はそのまま残って、個別色の文字だけ上書きされる。ルビは親文字の色についてくる（ルビを選んだ時は親文字の色が変わる）。</p>'+
     '<div class="row"><span class="small dim">少しずらす</span>'+
     '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="-4" data-dy="0" aria-label="選んだ文字を少し左へずらす">←</button>'+
     '<button type="button" class="iconbtn" data-img-act="free-nudge" data-dx="0" data-dy="-4" aria-label="選んだ文字を少し上へずらす">↑</button>'+
@@ -2509,6 +2614,18 @@ function clampView(){
   img.view.scale=Math.min(5,Math.max(1,img.view.scale));
   img.view.tx=Math.min(0,Math.max(w-w*img.view.scale,img.view.tx));
   img.view.ty=Math.min(0,Math.max(h-h*img.view.scale,img.view.ty));
+}
+function clampBgScale(v){return Math.min(4,Math.max(1,Number(v)||1));}
+function syncBgScaleUI(){
+  if(!img)return;
+  var v=clampBgScale(img.settings.bgScale);
+  document.querySelectorAll('[data-img="bgScale"]').forEach(function(el){el.value=v;});
+  document.querySelectorAll('[data-out="bgScale"]').forEach(function(el){el.textContent=pct(v);});
+}
+function setBgScale(v){
+  if(!img)return;
+  img.settings.bgScale=clampBgScale(v);
+  syncBgScaleUI();persistImageSettings();redrawImage();
 }
 function xWeightedLength(text){
   var len=0;Array.from(text).forEach(function(ch){
@@ -2618,6 +2735,7 @@ function bindImageDialog(){
       if(out)out.textContent=el.getAttribute("data-free")==="scale"?
         pct(Number(el.value)):Math.round(Number(el.value))+"°";
       persistImageSettings();redrawImage();});});
+  bindFreeColorInputs(ov);
   ov.querySelectorAll("[data-img-act]").forEach(function(btn){
     btn.addEventListener("click",function(){imageAction(btn.getAttribute("data-img-act"),btn);});});
   bindSheetHandle();
@@ -2690,6 +2808,7 @@ function imageAction(act,btn){
       save();rerender();break;
     case "text-color":state.settings.textColorId=v;save();rerender();break;
     case "bg-fit":s.bgFit=v;rerender();break;
+    case "bg-scale-reset":s.bgScale=1;rerender();break;
     case "bg-image-clear":img.bgImage=null;rerender();break;
     case "order-move":{var idx=s.orderIds.indexOf(Number(id)),j=idx+Number(btn.getAttribute("data-dir"));
       if(idx<0||j<0||j>=s.orderIds.length)break;
@@ -2718,6 +2837,11 @@ function imageAction(act,btn){
       i=(i+(act==="free-next"?1:-1)+img.placed.length)%img.placed.length;
       img.selectedKey=img.placed[i].key;rerender();break;}
     case "free-reset-char":delete img.freeChars[img.selectedKey];rerender();break;
+    case "free-color-reset":{
+      var selPc=img.placed.find(function(pc){return pc.key===img.selectedKey;});
+      var ck=freeColorKey(selPc);
+      if(ck&&img.freeChars[ck])delete img.freeChars[ck].color;
+      rerender();break;}
     case "free-reset-all":Object.keys(img.freeChars).forEach(function(k){delete img.freeChars[k];});
       img.selectedKey=null;rerender();break;
     case "free-scale-reset":if(img.freeChars[img.selectedKey])img.freeChars[img.selectedKey].scale=1;rerender();break;
@@ -2763,7 +2887,9 @@ function rerenderZoomLabel(){
   document.querySelectorAll('[data-img-act="zoom-reset"]').forEach(function(b){
     b.textContent=Math.round(img.view.scale*100)+"%";});
 }
-/* プレビューのジェスチャ：自由配置ドラッグ／パン／ピンチ拡大1〜5倍 */
+/* プレビューのジェスチャ：自由配置ドラッグ／パン／ピンチ拡大。
+   背景画像がある時のピンチは背景画像の拡大率（bgScale 1〜4倍、書き出しに反映）、
+   無い時は従来通りプレビュー表示の拡大（1〜5倍） */
 function bindPreviewGestures(){
   var box=document.getElementById("preview-box"),canvas=document.getElementById("img-canvas");
   if(!box||!canvas)return;
@@ -2778,7 +2904,10 @@ function bindPreviewGestures(){
     if(img.pointers.size===2){
       var pts=Array.from(img.pointers.values());
       img.pinchDist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-      img.pinchScale=img.view.scale;img.dragging=null;img.panning=null;return;
+      img.pinchScale=img.view.scale;
+      img.pinchBgScale=clampBgScale(img.settings.bgScale);
+      img.pinchTarget=img.bgImage?"bg":"view";
+      img.dragging=null;img.panning=null;return;
     }
     if(img.freeEnabled){
       var pos=toCanvas(e),best=null,bestD=1e18;
@@ -2805,8 +2934,13 @@ function bindPreviewGestures(){
     if(img.pointers.size===2&&img.pinchDist>0){
       var pts=Array.from(img.pointers.values());
       var d=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
-      img.view.scale=Math.min(5,Math.max(1,img.pinchScale*d/img.pinchDist));
-      clampView();applyView();rerenderZoomLabel();return;
+      if(img.pinchTarget==="bg"&&img.bgImage){
+        setBgScale(img.pinchBgScale*d/img.pinchDist);
+      }else{
+        img.view.scale=Math.min(5,Math.max(1,img.pinchScale*d/img.pinchDist));
+        clampView();applyView();rerenderZoomLabel();
+      }
+      return;
     }
     if(img.dragging){
       var pos=toCanvas(e);
@@ -2825,10 +2959,18 @@ function bindPreviewGestures(){
     img.pointers.delete(e.pointerId);
     if(img.dragging){persistImageSettings();img.dragging=null;}
     img.panning=null;
-    if(img.pointers.size<2)img.pinchDist=0;
+    if(img.pointers.size<2){img.pinchDist=0;img.pinchTarget=null;persistImageSettings();}
   }
   box.addEventListener("pointerup",endPointer);
   box.addEventListener("pointercancel",endPointer);
+  /* トラックパッドのピンチ（Ctrl+ホイールとして届く）でも背景を拡縮できるように */
+  box.addEventListener("wheel",function(e){
+    if(!img.bgImage)return;
+    if(!e.ctrlKey&&!e.metaKey)return;
+    e.preventDefault();
+    var factor=e.deltaY<0?1.08:0.92;
+    setBgScale(clampBgScale(img.settings.bgScale)*factor);
+  },{passive:false});
 }
 function refreshFreeBar(){
   /* 自由配置バーの中身だけ差し替える（プレビューを再生成しない） */
@@ -2844,7 +2986,11 @@ function refreshFreeBar(){
         var key=img.selectedKey;if(!key)return;
         if(!img.freeChars[key])img.freeChars[key]={dx:0,dy:0,scale:1,rotation:0};
         img.freeChars[key][el.getAttribute("data-free")]=Number(el.value);
+        var out=newBar.querySelector('[data-free-out="'+el.getAttribute("data-free")+'"]');
+        if(out)out.textContent=el.getAttribute("data-free")==="scale"?
+          pct(Number(el.value)):Math.round(Number(el.value))+"°";
         persistImageSettings();redrawImage();});});
+    bindFreeColorInputs(newBar);
   }
 }
 
